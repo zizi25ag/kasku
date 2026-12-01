@@ -763,22 +763,27 @@ box-shadow: 0 20px 30px rgba(0,0,0,0.2);
     </div>
 
     <div id="wallet-modal" class="modal-overlay hidden" style="position:fixed; inset:0; background:rgba(15,23,42,0.65); display:flex; align-items:center; justify-content:center; z-index:9999; padding:16px;">
-      <div class="modal-box" style="background:#ffffff; width:100%; max-width:380px; border-radius:16px; padding:20px; box-shadow:0 10px 25px rgba(0,0,0,0.25);">
+      <div class="modal-box" style="background:#ffffff; width:100%; max-width:380px; border-radius:20px; padding:22px; box-shadow:0 10px 25px rgba(0,0,0,0.25);">
         <div class="modal-head" style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
           <h3 id="wallet-modal-title" style="margin:0; font-size:18px; color:#1e293b;">Edit Dompet</h3>
-          <button type="button" id="btn-close-wallet-modal" class="btn-close" style="background:#f1f5f9; border:none; border-radius:8px; width:30px; height:30px; cursor:pointer; font-weight:bold;">X</button>
+          <button type="button" id="btn-close-wallet-modal" class="btn-close" style="background:#f1f5f9; border:none; border-radius:8px; width:30px; height:30px; cursor:pointer; font-weight:bold;">✕</button>
         </div>
         <form id="wallet-form">
           <input type="hidden" id="wallet-edit-id" />
+          <input type="hidden" id="wallet-selected-icon" value="👛" />
           <div class="form-group" style="margin-bottom:14px;">
             <label style="display:block; font-size:12px; font-weight:600; margin-bottom:6px; color:#475569;">Nama Dompet</label>
-            <input type="text" id="wallet-name-input" required placeholder="Contoh: Cash / Tunai" style="width:100%; box-sizing:border-box; padding:10px 12px; border:1px solid #cbd5e1; border-radius:10px;" />
+            <input type="text" id="wallet-name-input" required placeholder="Contoh: BCA, GoPay, Cash..." style="width:100%; box-sizing:border-box; padding:10px 12px; border:1px solid #cbd5e1; border-radius:10px;" />
           </div>
-          <div class="form-group" style="margin-bottom:18px;">
+          <div class="form-group" style="margin-bottom:14px;">
             <label style="display:block; font-size:12px; font-weight:600; margin-bottom:6px; color:#475569;">Saldo Awal (Rp)</label>
             <input type="number" id="wallet-balance-input" required min="0" value="0" placeholder="0" style="width:100%; box-sizing:border-box; padding:10px 12px; border:1px solid #cbd5e1; border-radius:10px;" />
           </div>
-          <button type="submit" class="btn-primary" style="width:100%; padding:12px; border-radius:10px; font-weight:bold;">Simpan Dompet</button>
+          <div class="form-group" style="margin-bottom:18px;">
+            <label style="display:block; font-size:12px; font-weight:600; margin-bottom:6px; color:#475569;">Pilih Ikon Dompet</label>
+            <div id="wallet-icon-grid" class="icon-grid"></div>
+          </div>
+          <button type="submit" class="btn-primary" style="width:100%; padding:12px; border-radius:12px; font-weight:bold;">Simpan Dompet</button>
         </form>
       </div>
     </div>
@@ -1353,6 +1358,28 @@ function deleteCategory(idx) {
   renderCategories();
 }
 
+const WALLET_ICONS = [
+  '👛', '💵', '🏦', '💳', '📱', '📈',
+  '🪙', '💎', '🐷', '🔐', '🛍️', '🏢'
+];
+
+function renderWalletIconGrid(selectedIcon) {
+  const grid = document.getElementById('wallet-icon-grid');
+  if (!grid) return;
+  grid.innerHTML = '';
+  WALLET_ICONS.forEach(ic => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'icon-opt' + (ic === selectedIcon ? ' selected' : '');
+    btn.innerText = ic;
+    btn.onclick = function () {
+      document.getElementById('wallet-selected-icon').value = ic;
+      renderWalletIconGrid(ic);
+    };
+    grid.appendChild(btn);
+  });
+}
+
 function renderWallets() {
   const listEl = document.getElementById('wallet-list');
   listEl.innerHTML = '';
@@ -1365,12 +1392,15 @@ function renderWallets() {
       }
     });
 
+    const defaultIcon = w.id === 'w2' ? '🏦' : (w.id === 'w3' ? '📈' : '👛');
+    const walletIcon = w.icon || defaultIcon;
+
     const div = document.createElement('div');
     div.className = 'card-box';
     const delBtn = wallets.length > 1 ? '<button type="button" class="btn-mini del" onclick="deleteWallet(' + idx + ')">Hapus</button>' : '';
     div.innerHTML =
       '<div class="tx-left">' +
-        '<div class="tx-badge badge-wallet">👛</div>' +
+        '<div class="tx-badge badge-wallet">' + walletIcon + '</div>' +
         '<div>' +
           '<div class="tx-title">' + w.name + '</div>' +
           '<div class="tx-sub">Saldo: <strong>' + formatRupiah(saldo) + '</strong></div>' +
@@ -1385,41 +1415,57 @@ function renderWallets() {
 }
 
 function addWallet() {
-document.getElementById('wallet-modal-title').innerText = 'Tambah Dompet Baru';
-document.getElementById('wallet-edit-id').value = '-1';
-document.getElementById('wallet-name-input').value = '';
-document.getElementById('wallet-balance-input').value = '0';
-document.getElementById('wallet-modal').classList.remove('hidden');
+  document.getElementById('wallet-modal-title').innerText = 'Tambah Dompet Baru';
+  document.getElementById('wallet-edit-id').value = '-1';
+  document.getElementById('wallet-name-input').value = '';
+  document.getElementById('wallet-balance-input').value = '0';
+  document.getElementById('wallet-selected-icon').value = '👛';
+  renderWalletIconGrid('👛');
+  document.getElementById('wallet-modal').classList.remove('hidden');
 }
-function editWallet(idx) {
-const w = wallets[idx];
-document.getElementById('wallet-modal-title').innerText = 'Edit Dompet';
-document.getElementById('wallet-edit-id').value = idx;
-document.getElementById('wallet-name-input').value = w.name;
-document.getElementById('wallet-balance-input').value = w.initial || 0;
-document.getElementById('wallet-modal').classList.remove('hidden');
-}
-document.getElementById('btn-close-wallet-modal')?.addEventListener('click', () => {
-document.getElementById('wallet-modal').classList.add('hidden');
-});
-document.getElementById('wallet-form')?.addEventListener('submit', (e) => {
 
-e.preventDefault();
-const idx = parseInt(document.getElementById('wallet-edit-id').value, 10);
-const name = document.getElementById('wallet-name-input').value.trim();
-const initBal = parseFloat(document.getElementById('wallet-balance-input').value) || 0;
-if (!name) return;
-if (idx === -1) {
-wallets.push({ id: 'w_' + Date.now(), name: name, initial: initBal });
-} else {
-wallets[idx].name = name;
-wallets[idx].initial = initBal;
+function editWallet(idx) {
+  const w = wallets[idx];
+  const defaultIcon = w.id === 'w2' ? '🏦' : (w.id === 'w3' ? '📈' : '👛');
+  const currentIcon = w.icon || defaultIcon;
+
+  document.getElementById('wallet-modal-title').innerText = 'Edit Dompet';
+  document.getElementById('wallet-edit-id').value = idx;
+  document.getElementById('wallet-name-input').value = w.name;
+  document.getElementById('wallet-balance-input').value = w.initial || 0;
+  document.getElementById('wallet-selected-icon').value = currentIcon;
+  renderWalletIconGrid(currentIcon);
+  document.getElementById('wallet-modal').classList.remove('hidden');
 }
-saveAllData();
-renderWallets();
-renderTransactions();
-document.getElementById('wallet-modal').classList.add('hidden');
+
+document.getElementById('btn-close-wallet-modal')?.addEventListener('click', () => {
+  document.getElementById('wallet-modal').classList.add('hidden');
 });
+
+document.getElementById('wallet-form')?.addEventListener('submit', (e) => {
+  e.preventDefault();
+  const idx = parseInt(document.getElementById('wallet-edit-id').value, 10);
+  const name = document.getElementById('wallet-name-input').value.trim();
+  const initBal = parseFloat(document.getElementById('wallet-balance-input').value) || 0;
+  const icon = document.getElementById('wallet-selected-icon').value || '👛';
+
+  if (!name) return;
+
+  if (idx === -1) {
+    wallets.push({ id: 'w_' + Date.now(), name: name, initial: initBal, icon: icon });
+  } else {
+    wallets[idx].name = name;
+    wallets[idx].initial = initBal;
+    wallets[idx].icon = icon;
+  }
+
+  saveAllData();
+  renderWallets();
+  renderTransactions();
+  document.getElementById('wallet-modal').classList.add('hidden');
+  showToast('Dompet berhasil disimpan');
+});
+
 function deleteWallet(idx) {
 const jalankanHapus = () => {
 wallets.splice(idx, 1);
