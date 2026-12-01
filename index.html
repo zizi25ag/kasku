@@ -294,7 +294,7 @@
     .chart-card { background: #fff; padding: 18px; border-radius: 18px; border: 1px solid #f1f5f9; text-align: center; }
     .date-range-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; text-align: left; }
     .donut-wrap { position: relative; width: 170px; height: 170px; margin: 10px auto 18px; }
-    .donut-ring { width: 100%; height: 100%; border-radius: 50%; background: conic-gradient(#10b981 0% 50%, #f43f5e 50% 100%); display: flex; align-items: center; justify-content: center; }
+.donut-ring { width: 100%; height: 100%; border-radius: 50%; background: conic-gradient(#10b981 0% 50%, #f43f5e 50% 100%); display: flex; align-items: center; justify-content: center; }
 .donut-hole { width: 112px; height: 112px; background: #fff; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; }
 .donut-hole span { font-size: 10px; color: #64748b; }
 .donut-hole strong { font-size: 13px; color: #1e293b; margin-top: 2px; }
@@ -703,7 +703,6 @@ const CATEGORY_ICONS = [
 '🍔', '☕', '🚗', '⛽', '🔧', '🛒',
 '🏠', '⚡', '📱', '🏥', '🎓', '✈️'
 ];
-// Inisialisasi Google Identity Services untuk Login Gmail Langsung di GitHub
 window.addEventListener('load', () => {
 if (window.google && google.accounts && google.accounts.id) {
 google.accounts.id.initialize({
@@ -740,13 +739,11 @@ btn.innerHTML = orig;
 }
 }
 document.addEventListener('DOMContentLoaded', () => {
-// Auth Listeners
 document.getElementById('tab-login').addEventListener('click', () => switchAuthMode('login'));
 document.getElementById('tab-register').addEventListener('click', () => switchAuthMode('register'));
 document.getElementById('btn-toggle-pwd').addEventListener('click', togglePassword);
 document.getElementById('btn-fill-gmail').addEventListener('click', fillGmailHelper);
 document.getElementById('auth-form').addEventListener('submit', handleAuthSubmit);
-// Drawer Menu Listeners
 document.getElementById('btn-open-drawer').addEventListener('click', () => document.getElementById('drawer-menu').classList.remove('hidden'));
 document.getElementById('btn-close-drawer').addEventListener('click', () => document.getElementById('drawer-menu').classList.add('hidden'));
 document.getElementById('drawer-menu').addEventListener('click', (e) => {
@@ -756,7 +753,6 @@ document.querySelectorAll('[data-nav]').forEach(btn => {
 btn.addEventListener('click', () => navigateTo(btn.getAttribute('data-nav')));
 });
 document.getElementById('btn-logout').addEventListener('click', logout);
-// Dashboard & Modal Transaksi
 document.getElementById('filter-date').addEventListener('change', renderTransactions);
 document.getElementById('btn-open-modal').addEventListener('click', openModal);
 document.getElementById('btn-close-modal').addEventListener('click', closeModal);
@@ -767,18 +763,14 @@ document.getElementById('transaction-list').addEventListener('click', (e) => {
 const del = e.target.closest('[data-delete-id]');
 if (del) deleteTransaction(Number(del.getAttribute('data-delete-id')));
 });
-// Kategori Listeners
 document.getElementById('cat-tab-in').addEventListener('click', () => { activeCatTab = 'income'; renderCategories(); });
 document.getElementById('cat-tab-out').addEventListener('click', () => { activeCatTab = 'expense'; renderCategories(); });
 document.getElementById('btn-add-cat').addEventListener('click', () => openCatModal(-1));
 document.getElementById('btn-close-cat-modal').addEventListener('click', closeCatModal);
 document.getElementById('cat-form').addEventListener('submit', handleCatSubmit);
-// Dompet Listeners
 document.getElementById('btn-add-wallet').addEventListener('click', addWallet);
-// Diagram Listeners
 document.getElementById('chart-start').addEventListener('change', renderChart);
 document.getElementById('chart-end').addEventListener('change', renderChart);
-// Pengaturan Listeners
 document.getElementById('chk-confirm').addEventListener('change', (e) => {
 settings.confirmDelete = e.target.checked;
 saveAllData();
@@ -796,9 +788,8 @@ initApp();
 });
 function initApp() {
 const now = new Date();
-const today = now.toISOString().split('T');
+const today = now.toISOString().split('T')[0];
 document.getElementById('tx-date').value = today;
-// Set default tanggal diagram: Tgl 1 s.d. akhir bulan berjalan
 const firstDay = new Date(now.getFullYear(), now.getMonth(), 1);
 const lastDay = new Date(now.getFullYear(), now.getMonth() + 1, 0);
 document.getElementById('chart-start').value = formatYMD(firstDay);
@@ -819,7 +810,6 @@ const m = String(d.getMonth() + 1).padStart(2, '0');
 const day = String(d.getDate()).padStart(2, '0');
 return y + '-' + m + '-' + day;
 }
-// ==================== NAVIGASI MENU ====================
 function navigateTo(page) {
 document.getElementById('drawer-menu').classList.add('hidden');
 document.querySelectorAll('[data-nav]').forEach(b => b.classList.remove('active'));
@@ -835,7 +825,6 @@ if (page === 'categories') renderCategories();
 if (page === 'wallets') renderWallets();
 if (page === 'chart') renderChart();
 }
-// ==================== AUTENTIKASI ====================
 function switchAuthMode(mode) {
 document.getElementById('auth-mode').value = mode;
 document.getElementById('tab-login').className = mode === 'login' ? 'tab-active' : 'tab-inactive';
@@ -843,13 +832,13 @@ document.getElementById('tab-register').className = mode === 'register' ? 'tab-a
 document.getElementById('auth-submit-btn').innerHTML = mode === 'login' ? 'Masuk Sekarang' : 'Daftar Akun Baru';
 }
 function togglePassword() {
-const pwd = document.getElementById('auth-password');
+const pwd = document.getElementById('auth-
+password');
 const btn = document.getElementById('btn-toggle-pwd');
 pwd.type = pwd.type === 'password' ? 'text' : 'password';
 btn.innerText = pwd.type === 'password' ? 'Lihat' : 'Tutup';
 }
 function fillGmailHelper() {
-// Jika dibuka langsung dari iframe Google Apps Script
 if (window.google && google.script && google.script.run) {
 const btn = document.getElementById('btn-fill-gmail');
 if (btn.disabled) return;
@@ -876,11 +865,9 @@ alert('Gagal terhubung ke Gmail: ' + err.message);
 .loginWithGoogleAccount();
 return;
 }
-// Jika dibuka dari GitHub Pages -> Gunakan Google Identity Services
 if (window.google && google.accounts && google.accounts.id) {
 google.accounts.id.prompt((notification) => {
 if (notification.isNotDisplayed() || notification.isSkippedMoment()) {
-// Fallback jika One Tap diblokir browser: munculkan popup pilih akun OAuth2
 const client = google.accounts.oauth2.initTokenClient({
 client_id: GOOGLE_CLIENT_ID,
 scope: 'email profile',
@@ -896,7 +883,6 @@ headers: { Authorization: 'Bearer ' + tokenResponse.access_token }
 });
 const userInfo = await userInfoRes.json();
 if (userInfo.email) {
-// Daftarkan/Verifikasi ke Apps Script
 const res = await fetch(SCRIPT_URL, {
 method: 'POST',
 headers: { 'Content-Type': 'text/plain;charset=utf-8' },
@@ -973,7 +959,6 @@ document.getElementById('drawer-user').innerText = currentUser;
 loadAllData();
 navigateTo('dashboard');
 }
-// ==================== PENYIMPANAN LOKAL ====================
 function loadAllData() {
 const rawTx = localStorage.getItem('kasku_data_' + currentUser);
 transactions = rawTx ? JSON.parse(rawTx) : [];
@@ -1012,7 +997,6 @@ localStorage.setItem('kasku_set_' + currentUser, JSON.stringify(settings));
 function formatRupiah(num) {
 return 'Rp ' + Number(num).toLocaleString('id-ID');
 }
-// ==================== TRANSAKSI & DASHBOARD ====================
 function handleTxSubmit(e) {
 e.preventDefault();
 const type = document.getElementById('tx-type').value;
@@ -1025,7 +1009,7 @@ transactions.unshift({ id: Date.now(), type, amount, category, walletId, note, d
 saveAllData();
 closeModal();
 e.target.reset();
-document.getElementById('tx-date').value = new Date().toISOString().split('T');
+document.getElementById('tx-date').value = new Date().toISOString().split('T')[0];
 setTxType('income');
 renderTransactions();
 showToast('Transaksi berhasil disimpan');
@@ -1087,7 +1071,6 @@ item.innerHTML =
 listEl.appendChild(item);
 });
 }
-// ==================== KELOLA KATEGORI ====================
 function renderCategories() {
 document.getElementById('cat-tab-in').className = activeCatTab === 'income' ? 'type-in-active' : 'type-inactive';
 document.getElementById('cat-tab-out').className = activeCatTab === 'expense' ? 'type-out-active' : 'type-inactive';
@@ -1167,7 +1150,6 @@ categories[activeCatTab].splice(idx, 1);
 saveAllData();
 renderCategories();
 }
-// ==================== KELOLA DOMPET ====================
 function renderWallets() {
 const listEl = document.getElementById('wallet-list');
 listEl.innerHTML = '';
@@ -1254,7 +1236,6 @@ modal.classList.add('hidden');
 jalankanHapus();
 };
 }
-// ==================== DIAGRAM PERSENTASE ====================
 function renderChart() {
 const start = document.getElementById('chart-start').value;
 const end = document.getElementById('chart-end').value;
@@ -1281,7 +1262,6 @@ ring.style.background = '#e2e8f0';
 ring.style.background = 'conic-gradient(#10b981 0% ' + pctIn + '%, #f43f5e ' + pctIn + '% 100%)';
 }
 }
-// ==================== BACKUP, RESTORE & RESET ====================
 function backupData() {
 const payload = {
 app: "KasKu",
@@ -1300,7 +1280,7 @@ a.click();
 URL.revokeObjectURL(url);
 }
 function restoreData(event) {
-const file = event.target.files;
+const file = event.target.files[0];
 if (!file) return;
 const reader = new FileReader();
 reader.onload = function (e) {
@@ -1333,7 +1313,6 @@ navigateTo('dashboard');
 showToast('Semua data lokal berhasil direset');
 });
 }
-// ==================== MODAL TAMBAH TRANSAKSI ====================
 function openModal() {
 setTxType(document.getElementById('tx-type').value);
 populateWalletDropdown();
@@ -1358,7 +1337,6 @@ const cIcon = typeof c === 'string' ? '' : c.icon + ' ';
 return '' + cIcon + cName + '';
 }).join('');
 }
-// ==================== DARK MODE & NOTIFIKASI PROFESIONAL ====================
 function applyDarkMode() {
 document.body.classList.toggle('dark-mode', Boolean(settings.darkMode));
 const chk = document.getElementById('chk-darkmode');
@@ -1388,7 +1366,6 @@ modal.classList.add('hidden');
 onConfirm();
 };
 }
-// === FITUR ASISTEN KEUANGAN AI ===
 function isiTanyaAI(teks) {
 const input = document.getElementById('ai-user-input');
 if (input) {
@@ -1422,7 +1399,6 @@ const chatBox = document.getElementById('ai-chat-box');
 const btnSend = document.getElementById('btn-send-ai');
 const pertanyaan = input.value.trim();
 if (!pertanyaan) return;
-// Tampilkan pesan pengguna
 const userBubble = document.createElement('div');
 userBubble.style.cssText = 'background:#2563eb; color:#fff; padding:10px 12px; border-radius:12px 12px 2px 12px; max-width:85%; align-self:flex-end; white-space:pre-wrap;';
 userBubble.innerText = pertanyaan;
@@ -1430,7 +1406,6 @@ chatBox.appendChild(userBubble);
 input.value = '';
 btnSend.disabled = true;
 btnSend.innerText = '...';
-// Tampilkan indikator mengetik
 const loadingBubble = document.createElement('div');
 loadingBubble.style.cssText = 'background:#e2e8f0; color:#475569; padding:10px 12px; border-radius:12px 12px 12px 2px; max-width:85%; align-self:flex-start; font-style:italic;';
 loadingBubble.innerText = 'Sedang menghitung & menganalisis...';
@@ -1493,7 +1468,6 @@ chatBox.scrollTop = chatBox.scrollHeight;
 }
 });
 }
-// === FITUR KUNCI PIN 4 DIGIT + SIDIK JARI (WEB-AUTHN) ===
 (function initPinLock() {
 const PIN_KEY = 'kasku_quick_pin';
 const BIO_KEY = 'kasku_quick_bio';
@@ -1533,7 +1507,6 @@ lockScreen.style.display = 'none';
 }
 currentPinInput = '';
 }
-// Daftarkan Sidik Jari Perangkat (WebAuthn Platform)
 async function registerBiometric() {
 if (!window.PublicKeyCredential) return false;
 try {
@@ -1561,7 +1534,6 @@ return false;
 return false;
 }
 }
-// Verifikasi Sidik Jari Saat Masuk (Otomatis fallback ke PIN jika gagal)
 async function triggerBiometricUnlock() {
 const errText = document.getElementById('pin-lock-error');
 const credB64 = localStorage.getItem(BIO_CRED_KEY);
@@ -1589,7 +1561,6 @@ if (assertion) {
 unlockApp();
 }
 } catch (e) {
-// Gagal / Dibatalkan / Tidak diizinkan iframe -> Langsung arahkan ke PIN
 if (errText) {
 errText.innerText = 'Sidik jari tidak terbaca. Silakan masukkan PIN 4 digit.';
 errText.style.color = '#fbbf24';
@@ -1614,7 +1585,6 @@ if (btnBio) btnBio.classList.add('hidden');
 }
 }
 }
-// Tombol buka pengaturan PIN
 const btnSetup = document.getElementById('btn-setup-pin');
 const setupModal = document.getElementById('pin-setup-modal');
 if (btnSetup && setupModal) {
@@ -1632,7 +1602,6 @@ setupModal.classList.add('hidden');
 setupModal.style.display = 'none';
 });
 }
-// Simpan PIN & Daftarkan Sidik Jari jika dicentang
 const setupForm = document.getElementById('pin-setup-form');
 if (setupForm) {
 setupForm.addEventListener('submit', async (e) => {
@@ -1660,7 +1629,6 @@ setupModal.classList.add('hidden');
 setupModal.style.display = 'none';
 });
 }
-// Nonaktifkan PIN & Sidik Jari
 const btnDisable = document.getElementById('btn-disable-pin');
 if (btnDisable) {
 btnDisable.addEventListener('click', () => {
@@ -1673,12 +1641,10 @@ setupModal.style.display = 'none';
 if (typeof showToast === 'function') showToast('Kunci PIN & Sidik Jari dinonaktifkan.', 'info');
 });
 }
-// Tombol ulangi pindai sidik jari
 const btnBio = document.getElementById('btn-pin-biometric');
 if (btnBio) {
 btnBio.addEventListener('click', triggerBiometricUnlock);
 }
-// Numpad layar kunci
 document.querySelectorAll('.pin-key').forEach(btn => {
 btn.addEventListener('click', () => {
 if (currentPinInput.length >= 4) return;
@@ -1702,7 +1668,6 @@ errText.style.color = '#94a3b8';
 }
 });
 });
-// Tombol hapus digit
 const btnDel = document.getElementById('btn-pin-del');
 if (btnDel) {
 btnDel.addEventListener('click', () => {
@@ -1710,7 +1675,6 @@ currentPinInput = currentPinInput.slice(0, -1);
 renderDots();
 });
 }
-// Tombol lupa PIN
 const btnForgot = document.getElementById('btn-pin-forgot');
 if (btnForgot) {
 btnForgot.addEventListener('click', () => {
