@@ -1261,112 +1261,129 @@ listEl.appendChild(item);
 });
 }
 function renderCategories() {
-document.getElementById('cat-tab-in').className = activeCatTab === 'income' ? 'type-in-active' : 'type-inactive';
-document.getElementById('cat-tab-out').className = activeCatTab === 'expense' ? 'type-out-active' : 'type-inactive';
-const listEl = document.getElementById('category-list');
-listEl.innerHTML = '';
-const items = categories[activeCatTab] || [];
-items.forEach((cat, idx) => {
-const catName = typeof cat === 'string' ? cat : cat.name;
-const catIcon = typeof cat === 'string' ? (activeCatTab === 'income' ? '💰' : '🛒') : cat.icon;
-const div = document.createElement('div');
-div.className = 'card-box';
-div.innerHTML =
-'' +
-'' + catIcon + '' +
-'' + catName + '' +
-'' +
-'' +
-'Edit' +
-'Hapus' +
-'';
-listEl.appendChild(div);
-});
+  document.getElementById('cat-tab-in').className = activeCatTab === 'income' ? 'type-in-active' : 'type-inactive';
+  document.getElementById('cat-tab-out').className = activeCatTab === 'expense' ? 'type-out-active' : 'type-inactive';
+
+  const listEl = document.getElementById('category-list');
+  listEl.innerHTML = '';
+  const items = categories[activeCatTab] || [];
+
+  items.forEach((cat, idx) => {
+    const catName = typeof cat === 'string' ? cat : cat.name;
+    const catIcon = typeof cat === 'string' ? (activeCatTab === 'income' ? '💰' : '🛒') : cat.icon;
+
+    const div = document.createElement('div');
+    div.className = 'card-box';
+    div.innerHTML =
+      '<div class="tx-left">' +
+        '<div class="tx-badge ' + (activeCatTab === 'income' ? 'badge-in' : 'badge-out') + '">' + catIcon + '</div>' +
+        '<div class="tx-title">' + catName + '</div>' +
+      '</div>' +
+      '<div class="tx-right">' +
+        '<button type="button" class="btn-mini" onclick="openCatModal(' + idx + ')">Edit</button>' +
+        '<button type="button" class="btn-mini del" onclick="deleteCategory(' + idx + ')">Hapus</button>' +
+      '</div>';
+    listEl.appendChild(div);
+  });
 }
+
 function openCatModal(idx) {
-const isEdit = idx >= 0;
-document.getElementById('cat-edit-idx').value = idx;
-document.getElementById('cat-modal-title').innerText = isEdit ? 'Edit Kategori' : 'Tambah Kategori';
-let currentName = '';
-let currentIcon = activeCatTab === 'income' ? '💵' : '🍔';
-if (isEdit) {
-const item = categories[activeCatTab][idx];
-currentName = typeof item === 'string' ? item : item.name;
-currentIcon = typeof item === 'string' ? currentIcon : item.icon;
+  const isEdit = idx >= 0;
+  document.getElementById('cat-edit-idx').value = idx;
+  document.getElementById('cat-modal-title').innerText = isEdit ? 'Edit Kategori' : 'Tambah Kategori';
+
+  let currentName = '';
+  let currentIcon = activeCatTab === 'income' ? '💵' : '🍔';
+
+  if (isEdit) {
+    const item = categories[activeCatTab][idx];
+    currentName = typeof item === 'string' ? item : item.name;
+    currentIcon = typeof item === 'string' ? currentIcon : item.icon;
+  }
+
+  document.getElementById('cat-name-input').value = currentName;
+  document.getElementById('cat-selected-icon').value = currentIcon;
+  renderIconGrid(currentIcon);
+  document.getElementById('cat-modal').classList.remove('hidden');
 }
-document.getElementById('cat-name-input').value = currentName;
-document.getElementById('cat-selected-icon').value = currentIcon;
-renderIconGrid(currentIcon);
-document.getElementById('cat-modal').classList.remove('hidden');
-}
+
 function closeCatModal() {
-document.getElementById('cat-modal').classList.add('hidden');
+  document.getElementById('cat-modal').classList.add('hidden');
 }
+
 function renderIconGrid(selectedIcon) {
-const grid = document.getElementById('cat-icon-grid');
-grid.innerHTML = '';
-CATEGORY_ICONS.forEach(ic => {
-const btn = document.createElement('button');
-btn.type = 'button';
-btn.className = 'icon-opt' + (ic === selectedIcon ? ' selected' : '');
-btn.innerText = ic;
-btn.onclick = function () {
-document.getElementById('cat-selected-icon').value = ic;
-renderIconGrid(ic);
-};
-grid.appendChild(btn);
-});
+  const grid = document.getElementById('cat-icon-grid');
+  grid.innerHTML = '';
+  CATEGORY_ICONS.forEach(ic => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'icon-opt' + (ic === selectedIcon ? ' selected' : '');
+    btn.innerText = ic;
+    btn.onclick = function () {
+      document.getElementById('cat-selected-icon').value = ic;
+      renderIconGrid(ic);
+    };
+    grid.appendChild(btn);
+  });
 }
+
 function handleCatSubmit(e) {
-e.preventDefault();
-const idx = parseInt(document.getElementById('cat-edit-idx').value, 10);
-const name = document.getElementById('cat-name-input').value.trim();
-const icon = document.getElementById('cat-selected-icon').value;
-if (!name) return;
-if (idx >= 0) {
-categories[activeCatTab][idx] = { name: name, icon: icon };
-} else {
-categories[activeCatTab].push({ name: name, icon: icon });
+  e.preventDefault();
+  const idx = parseInt(document.getElementById('cat-edit-idx').value, 10);
+  const name = document.getElementById('cat-name-input').value.trim();
+  const icon = document.getElementById('cat-selected-icon').value;
+  if (!name) return;
+
+  if (idx >= 0) {
+    categories[activeCatTab][idx] = { name: name, icon: icon };
+  } else {
+    categories[activeCatTab].push({ name: name, icon: icon });
+  }
+
+  saveAllData();
+  closeCatModal();
+  renderCategories();
+  showToast('Kategori berhasil disimpan');
 }
-saveAllData();
-closeCatModal();
-renderCategories();
-showToast('Kategori berhasil disimpan');
-}
+
 function deleteCategory(idx) {
-if (settings.confirmDelete && !confirm('Hapus kategori ini?')) return;
-categories[activeCatTab].splice(idx, 1);
-saveAllData();
-renderCategories();
+  if (settings.confirmDelete && !confirm('Hapus kategori ini?')) return;
+  categories[activeCatTab].splice(idx, 1);
+  saveAllData();
+  renderCategories();
 }
+
 function renderWallets() {
-const listEl = document.getElementById('wallet-list');
-listEl.innerHTML = '';
-wallets.forEach((w, idx) => {
-let saldo = Number(w.initial || 0);
-transactions.forEach(t => {
-if (t.walletId === w.id) {
-saldo += t.type === 'income' ? t.amount : -t.amount;
+  const listEl = document.getElementById('wallet-list');
+  listEl.innerHTML = '';
+
+  wallets.forEach((w, idx) => {
+    let saldo = Number(w.initial || 0);
+    transactions.forEach(t => {
+      if (t.walletId === w.id) {
+        saldo += t.type === 'income' ? t.amount : -t.amount;
+      }
+    });
+
+    const div = document.createElement('div');
+    div.className = 'card-box';
+    const delBtn = wallets.length > 1 ? '<button type="button" class="btn-mini del" onclick="deleteWallet(' + idx + ')">Hapus</button>' : '';
+    div.innerHTML =
+      '<div class="tx-left">' +
+        '<div class="tx-badge badge-wallet">👛</div>' +
+        '<div>' +
+          '<div class="tx-title">' + w.name + '</div>' +
+          '<div class="tx-sub">Saldo: <strong>' + formatRupiah(saldo) + '</strong></div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="tx-right">' +
+        '<button type="button" class="btn-mini" onclick="editWallet(' + idx + ')">Edit</button>' +
+        delBtn +
+      '</div>';
+    listEl.appendChild(div);
+  });
 }
-});
-const div = document.createElement('div');
-div.className = 'card-box';
-const delBtn = wallets.length > 1 ? 'Hapus' : '';
-div.innerHTML =
-'' +
-'👛' +
-'' +
-'' + w.name + '' +
-'Saldo: ' + formatRupiah(saldo) + '' +
-'' +
-'' +
-'' +
-'Edit' +
-delBtn +
-'';
-listEl.appendChild(div);
-});
-}
+
 function addWallet() {
 document.getElementById('wallet-modal-title').innerText = 'Tambah Dompet Baru';
 document.getElementById('wallet-edit-id').value = '-1';
