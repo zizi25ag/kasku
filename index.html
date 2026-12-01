@@ -485,132 +485,201 @@ box-shadow: 0 20px 30px rgba(0,0,0,0.2);
 .confirm-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .btn-cancel { background: #f1f5f9; color: #475569; border: none; padding: 11px; border-radius: 12px; font-weight: 700; font-size: 13px; cursor: pointer; }
 .btn-danger { background: #e11d48; color: #fff; border: none; padding: 11px; border-radius: 12px; font-weight: 700; font-size: 13px; cursor: pointer; }
-
-
-Rp
-KasKu Harian
-Akun tersinkronisasi, kas tersimpan di HP
-Masuk (Login)
-Daftar Baru
-
-
-
-ID Pengguna / Gmail
-Kata Sandi
-Lihat
-
-
-Masuk Sekarang
-
-Atau isi cepat
-
-
-Masuk Langsung dengan Gmail
-Hanya ID/Gmail & kata sandi yang diverifikasi di server. Seluruh data keuangan tersimpan pribadi di memori HP Anda.
-KasKu Menu
-Pengguna
-✕
-
-
-📊 Dashboard
-🏷️ Kategori
-👛 Dompet
-📈 Diagram
-🤖 Asisten AI
-⚙️ Pengaturan
-
-
-🚪 Log Out
-
-☰
-
-Akun Aktif
-Pengguna
-
-
-
-Total Saldo Semua Dompet
-Rp 0
-
-
-↓
-PemasukanRp 0
-
-
-↑
-PengeluaranRp 0
-
-
-
-Riwayat Transaksi
-
-
-
-Kelola Kategori
-+ Tambah
-
-
-Pendapatan
-Pengeluaran
-
-
-Daftar Dompet
-+ Dompet
-
-
-Diagram Arus Kas
-
-
-Dari Tanggal
-Sampai Tanggal
-
-
-
-
-Selisih
-Rp 0
-
-
-
-
-
-🟢 Pendapatan (0%)
-Rp 0
-
-
-🔴 Pengeluaran (0%)
-Rp 0
-
-
-
-🤖 Asisten Keuangan AI
-Tanyakan analisis saldo, saran hemat, atau simulasi tabungan berdasarkan catatan keuanganmu.
-Halo! Saya siap membantu menghitung dan menganalisis keuanganmu. Mau cek apa hari ini?
-
-📊 Analisis Keuangan
-💰 Batas Harian
-🎯 Strategi Tabungan
-Kirim
-
-
-Pengaturan Perangkat
-
-Mode Gelap (Dark Mode)Tampilan nyaman di mata saat malam hari
-
-
-
-Konfirmasi Hapus DataTampilkan peringatan sebelum menghapus
-
-
-
-
-Kunci PIN Masuk Cepat (4 Digit)
-Nonaktif — Ketuk untuk mengatur PIN
-›
-
-
-Backup Data ke HPUnduh file cadangan (.json) untuk pindah HP
-↓
+<body>
+
+  <div id="app">
+
+    <!-- HALAMAN LOGIN -->
+    <div id="login-screen">
+      <div class="login-header">
+        <div class="logo-box">Rp</div>
+        <h1>KasKu Harian</h1>
+        <p>Akun tersinkronisasi, kas tersimpan di HP</p>
+      </div>
+      <div class="auth-tabs">
+        <button type="button" id="tab-login" class="tab-active">Masuk (Login)</button>
+        <button type="button" id="tab-register" class="tab-inactive">Daftar Baru</button>
+      </div>
+      <form id="auth-form">
+        <input type="hidden" id="auth-mode" value="login" />
+        <div class="form-group">
+          <label>ID Pengguna / Gmail</label>
+          <input type="text" id="auth-userid" required placeholder="nama@gmail.com atau id_toko" />
+        </div>
+        <div class="form-group">
+          <label>Kata Sandi</label>
+          <div class="input-wrap">
+            <input type="password" id="auth-password" required placeholder="Masukkan kata sandi" />
+            <button type="button" id="btn-toggle-pwd" class="btn-eye">Lihat</button>
+          </div>
+        </div>
+        <button type="submit" id="auth-submit-btn" class="btn-primary"><span>Masuk Sekarang</span></button>
+      </form>
+      <div class="divider"><span>Atau isi cepat</span></div>
+      <button type="button" id="btn-fill-gmail" class="btn-gmail">
+        <svg viewBox="0 0 24 24"><path fill="#EA4335" d="M24 5.457v13.909c0 .904-.732 1.636-1.636 1.636h-3.819V11.73L12 16.64l-6.545-4.91v9.273H1.636A1.636 1.636 0 0 1 0 19.366V5.457c0-2.023 2.309-3.178 3.927-1.964L5.455 4.64 12 9.548l6.545-4.91 1.528-1.145C21.69 2.28 24 3.434 24 5.457z"/></svg>
+        Masuk Langsung dengan Gmail
+      </button>
+      <p class="privacy-note">Hanya ID/Gmail & kata sandi yang diverifikasi di server. Seluruh data keuangan tersimpan pribadi di memori HP Anda.</p>
+    </div>
+
+    <!-- DRAWER MENU -->
+    <div id="drawer-menu" class="drawer-backdrop hidden">
+      <div class="drawer-panel">
+        <div>
+          <div class="drawer-profile">
+            <div>
+              <h3>KasKu Menu</h3>
+              <p id="drawer-user">Pengguna</p>
+            </div>
+            <button type="button" id="btn-close-drawer" class="btn-close">✕</button>
+          </div>
+          <div class="nav-list">
+            <button type="button" class="nav-btn active" data-nav="dashboard">📊 Dashboard</button>
+            <button type="button" class="nav-btn" data-nav="categories">🏷️ Kategori</button>
+            <button type="button" class="nav-btn" data-nav="wallets">👛 Dompet</button>
+            <button type="button" class="nav-btn" data-nav="chart">📈 Diagram</button>
+            <button type="button" class="nav-btn" data-nav="ai-assistant">🤖 Asisten AI</button>
+            <button type="button" class="nav-btn" data-nav="settings">⚙️ Pengaturan</button>
+          </div>
+        </div>
+        <button type="button" id="btn-logout" class="btn-logout">🚪 Log Out</button>
+      </div>
+    </div>
+
+    <!-- HALAMAN UTAMA -->
+    <div id="main-screen" class="hidden">
+      <div class="header-card">
+        <div class="top-bar">
+          <button type="button" id="btn-open-drawer" class="btn-menu">☰</button>
+          <div>
+            <small>Akun Aktif</small>
+            <h2 id="display-user">Pengguna</h2>
+          </div>
+        </div>
+        <div class="balance-box">
+          <small>Total Saldo Semua Dompet</small>
+          <h3 id="total-balance">Rp 0</h3>
+          <div class="summary-grid">
+            <div class="sum-item">
+              <div class="sum-icon sum-in">↓</div>
+              <div><span>Pemasukan</span><strong id="total-income" class="text-green-light">Rp 0</strong></div>
+            </div>
+            <div class="sum-item">
+              <div class="sum-icon sum-out">↑</div>
+              <div><span>Pengeluaran</span><strong id="total-expense" class="text-red-light">Rp 0</strong></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 1. VIEW DASHBOARD -->
+      <div id="view-dashboard" class="view-section">
+        <div class="section-head">
+          <h4>Riwayat Transaksi</h4>
+          <input type="date" id="filter-date" />
+        </div>
+        <div id="transaction-list" class="item-list"></div>
+      </div>
+
+      <!-- 2. VIEW KATEGORI -->
+      <div id="view-categories" class="view-section hidden">
+        <div class="section-head">
+          <h4>Kelola Kategori</h4>
+          <button type="button" id="btn-add-cat" class="btn-mini">+ Tambah</button>
+        </div>
+        <div class="type-switch">
+          <button type="button" id="cat-tab-in" class="type-in-active">Pendapatan</button>
+          <button type="button" id="cat-tab-out" class="type-inactive">Pengeluaran</button>
+        </div>
+        <div id="category-list" class="item-list"></div>
+      </div>
+
+      <!-- 3. VIEW DOMPET -->
+      <div id="view-wallets" class="view-section hidden">
+        <div class="section-head">
+          <h4>Daftar Dompet</h4>
+          <button type="button" id="btn-add-wallet" class="btn-mini">+ Dompet</button>
+        </div>
+        <div id="wallet-list" class="item-list"></div>
+      </div>
+
+      <!-- 4. VIEW DIAGRAM -->
+      <div id="view-chart" class="view-section hidden">
+        <div class="section-head"><h4>Diagram Arus Kas</h4></div>
+        <div class="chart-card">
+          <div class="date-range-grid">
+            <div class="form-group" style="margin:0"><label>Dari Tanggal</label><input type="date" id="chart-start" /></div>
+            <div class="form-group" style="margin:0"><label>Sampai Tanggal</label><input type="date" id="chart-end" /></div>
+          </div>
+          <div class="donut-wrap">
+            <div id="donut-ring" class="donut-ring">
+              <div class="donut-hole">
+                <span>Selisih</span>
+                <strong id="chart-net">Rp 0</strong>
+              </div>
+            </div>
+          </div>
+          <div class="legend-grid">
+            <div class="legend-box">
+              <small>🟢 Pendapatan (<span id="pct-in">0%</span>)</small>
+              <strong id="chart-in-val" class="amt-in">Rp 0</strong>
+            </div>
+            <div class="legend-box">
+              <small>🔴 Pengeluaran (<span id="pct-out">0%</span>)</small>
+              <strong id="chart-out-val" class="amt-out">Rp 0</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5. VIEW ASISTEN AI -->
+      <div id="view-ai-assistant" class="view-section hidden">
+        <div class="card" style="padding:16px; border-radius:16px; background:#fff; box-shadow:0 4px 12px rgba(0,0,0,0.05);">
+          <h3 style="margin:0 0 6px 0; font-size:16px; color:#1e293b;">🤖 Asisten Keuangan AI</h3>
+          <p style="margin:0 0 12px 0; font-size:12px; color:#64748b;">Tanyakan analisis saldo, saran hemat, atau simulasi tabungan berdasarkan catatan keuanganmu.</p>
+          
+          <div id="ai-chat-box" style="height:280px; overflow-y:auto; background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:12px; margin-bottom:12px; display:flex; flex-direction:column; gap:10px; font-size:13px;">
+            <div style="background:#e0e7ff; color:#1e3a8a; padding:10px 12px; border-radius:12px 12px 12px 2px; max-width:85%; align-self:flex-start;">
+              Halo! Saya siap membantu menghitung dan menganalisis keuanganmu. Mau cek apa hari ini?
+            </div>
+          </div>
+
+          <div style="display:flex; gap:6px; overflow-x:auto; margin-bottom:10px; padding-bottom:4px;">
+            <button type="button" onclick="isiTanyaAI('Analisis pemasukan dan pengeluaranku saat ini')" style="white-space:nowrap; font-size:11px; padding:6px 10px; border-radius:20px; border:1px solid #cbd5e1; background:#fff; cursor:pointer;">📊 Analisis Keuangan</button>
+            <button type="button" onclick="isiTanyaAI('Berapa batas aman pengeluaran harianku bulan ini?')" style="white-space:nowrap; font-size:11px; padding:6px 10px; border-radius:20px; border:1px solid #cbd5e1; background:#fff; cursor:pointer;">💰 Batas Harian</button>
+            <button type="button" onclick="isiTanyaAI('Bantu buatkan strategi menabung dari sisa saldoku')" style="white-space:nowrap; font-size:11px; padding:6px 10px; border-radius:20px; border:1px solid #cbd5e1; background:#fff; cursor:pointer;">🎯 Strategi Tabungan</button>
+          </div>
+
+          <form id="ai-chat-form" style="display:flex; gap:8px;">
+            <input type="text" id="ai-user-input" required placeholder="Ketik pertanyaan keuanganmu..." style="flex:1; padding:10px 12px; border:1px solid #cbd5e1; border-radius:10px; font-size:13px;" />
+            <button type="submit" id="btn-send-ai" class="btn-primary" style="width:auto; padding:10px 16px; border-radius:10px; font-weight:bold;">Kirim</button>
+          </form>
+        </div>
+      </div>
+
+      <!-- 6. VIEW PENGATURAN -->
+      <div id="view-settings" class="view-section hidden">
+        <div class="section-head"><h4>Pengaturan Perangkat</h4></div>
+        <div class="setting-row">
+          <div><h5>Mode Gelap (Dark Mode)</h5><p>Tampilan nyaman di mata saat malam hari</p></div>
+          <input type="checkbox" id="chk-darkmode" style="width:18px;height:18px;" />
+        </div>
+        <div class="setting-row" id="set-confirm-del">
+          <div><h5>Konfirmasi Hapus Data</h5><p>Tampilkan peringatan sebelum menghapus</p></div>
+          <input type="checkbox" id="chk-confirm" checked style="width:18px;height:18px;" />
+        </div>
+        <div class="setting-row" id="btn-setup-pin" style="cursor:pointer;">
+          <div>
+            <h5>Kunci PIN Masuk Cepat (4 Digit)</h5>
+            <p id="pin-status-text">Nonaktif — Ketuk untuk mengatur PIN</p>
+          </div>
+          <span>›</span>
+        </div>
+        <div class="setting-row" id="btn-backup">
+          <div><h5>Backup Data ke HP</h5><p>Unduh file cadangan (.json) untuk pindah HP</p></div>
+          <span>↓</span>
+        </div>
 Hapus Semua Data LokalKosongkan seluruh catatan di HP ini
 !
 
@@ -689,9 +758,10 @@ Lupa?
 0
 ⌫
 👆 Gunakan Sidik Jari / Face ID
+    <script>
+const SCRIPT_URL = "https://google.com";
+const GOOGLE_CLIENT_ID = "://googleusercontent.com";
 
-const SCRIPT_URL = "google.com";
-const GOOGLE_CLIENT_ID = "googleusercontent.com";
 let currentUser = localStorage.getItem('kasku_user');
 let transactions = [];
 let categories = { income: [], expense: [] };
@@ -699,197 +769,220 @@ let wallets = [];
 let settings = { confirmDelete: true };
 let activeCatTab = 'income';
 const CATEGORY_ICONS = [
-'💰', '💵', '📈', '🏦', '🎁', '💼',
-'🍔', '☕', '🚗', '⛽', '🔧', '🛒',
-'🏠', '⚡', '📱', '🏥', '🎓', '✈️'
+  '💰', '💵', '📈', '🏦', '🎁', '💼',
+  '🍔', '☕', '🚗', '⛽', '🔧', '🛒',
+  '🏠', '⚡', '📱', '🏥', '🎓', '✈️'
 ];
+
 window.addEventListener('load', () => {
-if (window.google && google.accounts && google.accounts.id) {
-google.accounts.id.initialize({
-client_id: GOOGLE_CLIENT_ID,
-callback: handleGoogleCredentialResponse
+  if (window.google && google.accounts && google.accounts.id) {
+    google.accounts.id.initialize({
+      client_id: GOOGLE_CLIENT_ID,
+      callback: handleGoogleCredentialResponse
+    });
+  }
 });
-}
-});
+
 async function handleGoogleCredentialResponse(response) {
-const btn = document.getElementById('btn-fill-gmail');
-const orig = btn.innerHTML;
-btn.disabled = true;
-btn.innerHTML = 'Memverifikasi akun Gmail...';
-try {
-const res = await fetch(SCRIPT_URL, {
-method: 'POST',
-headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-body: JSON.stringify({ action: 'google_login', credential: response.credential })
-});
-const result = await res.json();
-if (result && result.status === 'success') {
-currentUser = result.user_id;
-localStorage.setItem('kasku_user', currentUser);
-showDashboard();
-showToast('Berhasil masuk dengan Gmail!');
-} else {
-showToast(result.message || 'Gagal masuk dengan Gmail', 'error');
+  const btn = document.getElementById('btn-fill-gmail');
+  const orig = btn.innerHTML;
+  btn.disabled = true;
+  btn.innerHTML = '<span>Memverifikasi akun Gmail...</span>';
+
+  try {
+    const res = await fetch(SCRIPT_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ action: 'google_login', credential: response.credential })
+    });
+    const result = await res.json();
+    if (result && result.status === 'success') {
+      currentUser = result.user_id;
+      localStorage.setItem('kasku_user', currentUser);
+      showDashboard();
+      showToast('Berhasil masuk dengan Gmail!');
+    } else {
+      showToast(result.message || 'Gagal masuk dengan Gmail', 'error');
+    }
+  } catch (err) {
+    showToast('Koneksi gagal saat verifikasi Gmail.', 'error');
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = orig;
+  }
 }
-} catch (err) {
-showToast('Koneksi gagal saat verifikasi Gmail.', 'error');
-} finally {
-btn.disabled = false;
-btn.innerHTML = orig;
-}
-}
+
 document.addEventListener('DOMContentLoaded', () => {
-document.getElementById('tab-login').addEventListener('click', () => switchAuthMode('login'));
-document.getElementById('tab-register').addEventListener('click', () => switchAuthMode('register'));
-document.getElementById('btn-toggle-pwd').addEventListener('click', togglePassword);
-document.getElementById('btn-fill-gmail').addEventListener('click', fillGmailHelper);
-document.getElementById('auth-form').addEventListener('submit', handleAuthSubmit);
-document.getElementById('btn-open-drawer').addEventListener('click', () => document.getElementById('drawer-menu').classList.remove('hidden'));
-document.getElementById('btn-close-drawer').addEventListener('click', () => document.getElementById('drawer-menu').classList.add('hidden'));
-document.getElementById('drawer-menu').addEventListener('click', (e) => {
-if (e.target.id === 'drawer-menu') document.getElementById('drawer-menu').classList.add('hidden');
+  document.getElementById('tab-login').addEventListener('click', () => switchAuthMode('login'));
+  document.getElementById('tab-register').addEventListener('click', () => switchAuthMode('register'));
+  document.getElementById('btn-toggle-pwd').addEventListener('click', togglePassword);
+  document.getElementById('btn-fill-gmail').addEventListener('click', fillGmailHelper);
+  document.getElementById('auth-form').addEventListener('submit', handleAuthSubmit);
+
+  document.getElementById('btn-open-drawer').addEventListener('click', () => document.getElementById('drawer-menu').classList.remove('hidden'));
+  document.getElementById('btn-close-drawer').addEventListener('click', () => document.getElementById('drawer-menu').classList.add('hidden'));
+  document.getElementById('drawer-menu').addEventListener('click', (e) => {
+    if (e.target.id === 'drawer-menu') document.getElementById('drawer-menu').classList.add('hidden');
+  });
+  document.querySelectorAll('[data-nav]').forEach(btn => {
+    btn.addEventListener('click', () => navigateTo(btn.getAttribute('data-nav')));
+  });
+  document.getElementById('btn-logout').addEventListener('click', logout);
+
+  document.getElementById('filter-date').addEventListener('change', renderTransactions);
+  document.getElementById('btn-open-modal').addEventListener('click', openModal);
+  document.getElementById('btn-close-modal').addEventListener('click', closeModal);
+  document.getElementById('btn-type-in').addEventListener('click', () => setTxType('income'));
+  document.getElementById('btn-type-out').addEventListener('click', () => setTxType('expense'));
+  document.getElementById('tx-form').addEventListener('submit', handleTxSubmit);
+  document.getElementById('transaction-list').addEventListener('click', (e) => {
+    const del = e.target.closest('[data-delete-id]');
+    if (del) deleteTransaction(Number(del.getAttribute('data-delete-id')));
+  });
+
+  document.getElementById('cat-tab-in').addEventListener('click', () => { activeCatTab = 'income'; renderCategories(); });
+  document.getElementById('cat-tab-out').addEventListener('click', () => { activeCatTab = 'expense'; renderCategories(); });
+  document.getElementById('btn-add-cat').addEventListener('click', () => openCatModal(-1));
+  document.getElementById('btn-close-cat-modal').addEventListener('click', closeCatModal);
+  document.getElementById('cat-form').addEventListener('submit', handleCatSubmit);
+
+  document.getElementById('btn-add-wallet').addEventListener('click', addWallet);
+
+  document.getElementById('chart-start').addEventListener('change', renderChart);
+  document.getElementById('chart-end').addEventListener('change', renderChart);
+
+  document.getElementById('chk-confirm').addEventListener('change', (e) => {
+    settings.confirmDelete = e.target.checked;
+    saveAllData();
+  });
+  document.getElementById('btn-backup').addEventListener('click', backupData);
+  document.getElementById('restore-file').addEventListener('change', restoreData);
+  document.getElementById('btn-reset-all').addEventListener('click', resetAllLocalData);
+  document.getElementById('chk-darkmode').addEventListener('change', (e) => {
+    settings.darkMode = e.target.checked;
+    applyDarkMode();
+    saveAllData();
+    showToast(settings.darkMode ? 'Mode Gelap diaktifkan' : 'Mode Terang diaktifkan');
+  });
+
+  initApp();
 });
-document.querySelectorAll('[data-nav]').forEach(btn => {
-btn.addEventListener('click', () => navigateTo(btn.getAttribute('data-nav')));
-});
-document.getElementById('btn-logout').addEventListener('click', logout);
-document.getElementById('filter-date').addEventListener('change', renderTransactions);
-document.getElementById('btn-open-modal').addEventListener('click', openModal);
-document.getElementById('btn-close-modal').addEventListener('click', closeModal);
-document.getElementById('btn-type-in').addEventListener('click', () => setTxType('income'));
-document.getElementById('btn-type-out').addEventListener('click', () => setTxType('expense'));
-document.getElementById('tx-form').addEventListener('submit', handleTxSubmit);
-document.getElementById('transaction-list').addEventListener('click', (e) => {
-const del = e.target.closest('[data-delete-id]');
-if (del) deleteTransaction(Number(del.getAttribute('data-delete-id')));
-});
-document.getElementById('cat-tab-in').addEventListener('click', () => { activeCatTab = 'income'; renderCategories(); });
-document.getElementById('cat-tab-out').addEventListener('click', () => { activeCatTab = 'expense'; renderCategories(); });
-document.getElementById('btn-add-cat').addEventListener('click', () => openCatModal(-1));
-document.getElementById('btn-close-cat-modal').addEventListener('click', closeCatModal);
-document.getElementById('cat-form').addEventListener('submit', handleCatSubmit);
-document.getElementById('btn-add-wallet').addEventListener('click', addWallet);
-document.getElementById('chart-start').addEventListener('change', renderChart);
-document.getElementById('chart-end').addEventListener('change', renderChart);
-document.getElementById('chk-confirm').addEventListener('change', (e) => {
-settings.confirmDelete = e.target.checked;
-saveAllData();
-});
-document.getElementById('btn-backup').addEventListener('click', backupData);
-document.getElementById('restore-file').addEventListener('change', restoreData);
-document.getElementById('btn-reset-all').addEventListener('click', resetAllLocalData);
-document.getElementById('chk-darkmode').addEventListener('change', (e) => {
-settings.darkMode = e.target.checked;
-applyDarkMode();
-saveAllData();
-showToast(settings.darkMode ? 'Mode Gelap diaktifkan' : 'Mode Terang diaktifkan');
-});
-initApp();
-});
+
 function initApp() {
-const now = new Date();
-const today = now.toISOString().split('T')[0];
-document.getElementById('tx-date').value = today;
-const firstDay = new Date(now.getFullYear(), now.getMonth(), 1);
-const lastDay = new Date(now.getFullYear(), now.getMonth() + 1, 0);
-document.getElementById('chart-start').value = formatYMD(firstDay);
-document.getElementById('chart-end').value = formatYMD(lastDay);
-if (localStorage.getItem('kasku_dark_global') === 'true') {
-document.body.classList.add('dark-mode');
+  const now = new Date();
+  const today = now.toISOString().split('T');
+  document.getElementById('tx-date').value = today;
+
+  const firstDay = new Date(now.getFullYear(), now.getMonth(), 1);
+  const lastDay = new Date(now.getFullYear(), now.getMonth() + 1, 0);
+  document.getElementById('chart-start').value = formatYMD(firstDay);
+  document.getElementById('chart-end').value = formatYMD(lastDay);
+  if (localStorage.getItem('kasku_dark_global') === 'true') {
+    document.body.classList.add('dark-mode');
+  }
+
+  if (currentUser) {
+    showDashboard();
+  } else {
+    document.getElementById('login-screen').classList.remove('hidden');
+    document.getElementById('main-screen').classList.add('hidden');
+  }
 }
-if (currentUser) {
-showDashboard();
-} else {
-document.getElementById('login-screen').classList.remove('hidden');
-document.getElementById('main-screen').classList.add('hidden');
-}
-}
+
 function formatYMD(d) {
-const y = d.getFullYear();
-const m = String(d.getMonth() + 1).padStart(2, '0');
-const day = String(d.getDate()).padStart(2, '0');
-return y + '-' + m + '-' + day;
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return y + '-' + m + '-' + day;
 }
+
 function navigateTo(page) {
-document.getElementById('drawer-menu').classList.add('hidden');
-document.querySelectorAll('[data-nav]').forEach(b => b.classList.remove('active'));
-document.querySelector('[data-nav="' + page + '"]').classList.add('active');
-['dashboard', 'categories', 'wallets', 'chart', 'ai-assistant', 'settings'].forEach(v => {
-const el = document.getElementById('view-' + v);
-if (el) el.classList.add('hidden');
-});
-document.getElementById('view-' + page).classList.remove('hidden');
-document.getElementById('fab-box').classList.toggle('hidden', page !== 'dashboard');
-if (page === 'dashboard') renderTransactions();
-if (page === 'categories') renderCategories();
-if (page === 'wallets') renderWallets();
-if (page === 'chart') renderChart();
+  document.getElementById('drawer-menu').classList.add('hidden');
+  document.querySelectorAll('[data-nav]').forEach(b => b.classList.remove('active'));
+  document.querySelector('[data-nav="' + page + '"]').classList.add('active');
+
+  ['dashboard', 'categories', 'wallets', 'chart', 'ai-assistant', 'settings'].forEach(v => {
+    const el = document.getElementById('view-' + v);
+    if (el) el.classList.add('hidden');
+  });
+  document.getElementById('view-' + page).classList.remove('hidden');
+
+  document.getElementById('fab-box').classList.toggle('hidden', page !== 'dashboard');
+
+  if (page === 'dashboard') renderTransactions();
+  if (page === 'categories') renderCategories();
+  if (page === 'wallets') renderWallets();
+  if (page === 'chart') renderChart();
 }
+
 function switchAuthMode(mode) {
-document.getElementById('auth-mode').value = mode;
-document.getElementById('tab-login').className = mode === 'login' ? 'tab-active' : 'tab-inactive';
-document.getElementById('tab-register').className = mode === 'register' ? 'tab-active' : 'tab-inactive';
-document.getElementById('auth-submit-btn').innerHTML = mode === 'login' ? 'Masuk Sekarang' : 'Daftar Akun Baru';
+  document.getElementById('auth-mode').value = mode;
+  document.getElementById('tab-login').className = mode === 'login' ? 'tab-active' : 'tab-inactive';
+  document.getElementById('tab-register').className = mode === 'register' ? 'tab-active' : 'tab-inactive';
+  document.getElementById('auth-submit-btn').innerHTML = mode === 'login' ? '<span>Masuk Sekarang</span>' : '<span>Daftar Akun Baru</span>';
 }
+
 function togglePassword() {
-const pwd = document.getElementById('auth-
-password');
-const btn = document.getElementById('btn-toggle-pwd');
-pwd.type = pwd.type === 'password' ? 'text' : 'password';
-btn.innerText = pwd.type === 'password' ? 'Lihat' : 'Tutup';
+  const pwd = document.getElementById('auth-password');
+  const btn = document.getElementById('btn-toggle-pwd');
+  pwd.type = pwd.type === 'password' ? 'text' : 'password';
+  btn.innerText = pwd.type === 'password' ? 'Lihat' : 'Tutup';
 }
+
 function fillGmailHelper() {
-if (window.google && google.script && google.script.run) {
-const btn = document.getElementById('btn-fill-gmail');
-if (btn.disabled) return;
-btn.disabled = true;
-const orig = btn.innerHTML;
-btn.innerHTML = 'Menghubungkan ke Gmail...';
-google.script.run
-.withSuccessHandler((res) => {
-btn.disabled = false;
-btn.innerHTML = orig;
-if (res && res.status === 'success') {
-currentUser = res.user_id;
-localStorage.setItem('kasku_user', currentUser);
-showDashboard();
-} else {
-showToast(res.message, 'error');
-}
-})
-.withFailureHandler((err) => {
-btn.disabled = false;
-btn.innerHTML = orig;
-alert('Gagal terhubung ke Gmail: ' + err.message);
-})
-.loginWithGoogleAccount();
-return;
-}
-if (window.google && google.accounts && google.accounts.id) {
-google.accounts.id.prompt((notification) => {
-if (notification.isNotDisplayed() || notification.isSkippedMoment()) {
-const client = google.accounts.oauth2.initTokenClient({
-client_id: GOOGLE_CLIENT_ID,
-scope: 'email profile',
-callback: async (tokenResponse) => {
-if (tokenResponse && tokenResponse.access_token) {
-const btn = document.getElementById('btn-fill-gmail');
-const orig = btn.innerHTML;
-btn.disabled = true;
-btn.innerHTML = 'Menghubungkan ke Gmail...';
-try {
-const userInfoRes = await fetch('googleapis.com', {
-headers: { Authorization: 'Bearer ' + tokenResponse.access_token }
-});
-const userInfo = await userInfoRes.json();
-if (userInfo.email) {
-const res = await fetch(SCRIPT_URL, {
-method: 'POST',
-headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-body: JSON.stringify({ action: 'register', user_id: userInfo.email.toLowerCase(), password: 'GOOGLE_AUTH' })
-});
-const result = await res.json();
-if (result.status === 'success' || (result.message && result.message.includes('sudah terdaftar'))) {
+  if (window.google && google.script && google.script.run) {
+    const btn = document.getElementById('btn-fill-gmail');
+    if (btn.disabled) return;
+    btn.disabled = true;
+    const orig = btn.innerHTML;
+    btn.innerHTML = '<span>Menghubungkan ke Gmail...</span>';
+
+    google.script.run
+      .withSuccessHandler((res) => {
+        btn.disabled = false;
+        btn.innerHTML = orig;
+        if (res && res.status === 'success') {
+          currentUser = res.user_id;
+          localStorage.setItem('kasku_user', currentUser);
+          showDashboard();
+        } else {
+          showToast(res.message, 'error');
+        }
+      })
+      .withFailureHandler((err) => {
+        btn.disabled = false;
+        btn.innerHTML = orig;
+        alert('Gagal terhubung ke Gmail: ' + err.message);
+      })
+      .loginWithGoogleAccount();
+    return;
+  }
+
+  if (window.google && google.accounts && google.accounts.id) {
+    google.accounts.id.prompt((notification) => {
+      if (notification.isNotDisplayed() || notification.isSkippedMoment()) {
+        const client = google.accounts.oauth2.initTokenClient({
+          client_id: GOOGLE_CLIENT_ID,
+          scope: 'email profile',
+          callback: async (tokenResponse) => {
+            if (tokenResponse && tokenResponse.access_token) {
+              const btn = document.getElementById('btn-fill-gmail');
+              const orig = btn.innerHTML;
+              btn.disabled = true;
+              btn.innerHTML = '<span>Menghubungkan ke Gmail...</span>';
+              try {
+                const userInfoRes = await fetch('https://googleapis.com', {
+                  headers: { Authorization: 'Bearer ' + tokenResponse.access_token }
+                });
+                const userInfo = await userInfoRes.json();
+                if (userInfo.email) {
+                  const res = await fetch(SCRIPT_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify({ action: 'register', user_id: userInfo.email.toLowerCase(), password: 'GOOGLE_AUTH' })
+                  });
+                  const result = await res.json();
+                  if (result.status === 'success' || (result.message && result.message.includes('sudah terdaftar'))) {
 currentUser = userInfo.email.toLowerCase();
 localStorage.setItem('kasku_user', currentUser);
 showDashboard();
@@ -1009,7 +1102,7 @@ transactions.unshift({ id: Date.now(), type, amount, category, walletId, note, d
 saveAllData();
 closeModal();
 e.target.reset();
-document.getElementById('tx-date').value = new Date().toISOString().split('T')[0];
+document.getElementById('tx-date').value = new Date().toISOString().split('T');
 setTxType('income');
 renderTransactions();
 showToast('Transaksi berhasil disimpan');
@@ -1280,7 +1373,7 @@ a.click();
 URL.revokeObjectURL(url);
 }
 function restoreData(event) {
-const file = event.target.files[0];
+const file = event.target.files;
 if (!file) return;
 const reader = new FileReader();
 reader.onload = function (e) {
@@ -1689,3 +1782,6 @@ if (btnLogout) btnLogout.click();
 updatePinStatusUI();
 checkPinOnLoad();
 })();
+  </script>
+</body>
+</html>
