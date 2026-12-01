@@ -524,7 +524,29 @@ box-shadow: 0 20px 30px rgba(0,0,0,0.2);
       </button>
       <p class="privacy-note">Hanya ID/Gmail & kata sandi yang diverifikasi di server. Seluruh data keuangan tersimpan pribadi di memori HP Anda.</p>
     </div>
-
+ <!-- DRAWER MENU -->
+ <div id="drawer-menu" class="drawer-backdrop hidden">
+   <div class="drawer-panel">
+     <div>
+       <div class="drawer-profile">
+         <div>
+           <h3>KasKu Menu</h3>
+           <p id="drawer-user">Pengguna</p>
+         </div>
+         <button type="button" id="btn-close-drawer" class="btn-close">✕</button>
+       </div>
+       <div class="nav-list">
+         <button type="button" class="nav-btn active" data-nav="dashboard">📊 Dashboard</button>
+         <button type="button" class="nav-btn" data-nav="categories">🏷️ Kategori</button>
+         <button type="button" class="nav-btn" data-nav="wallets">👛 Dompet</button>
+         <button type="button" class="nav-btn" data-nav="chart">📈 Diagram</button>
+         <button type="button" class="nav-btn" data-nav="ai-assistant">🤖 Asisten AI</button>
+         <button type="button" class="nav-btn" data-nav="settings">⚙️ Pengaturan</button>
+       </div>
+     </div>
+     <button type="button" id="btn-logout" class="btn-logout">🚪 Log Out</button>
+   </div>
+ </div>
     <!-- HALAMAN UTAMA -->
     <div id="main-screen" class="hidden">
       <div class="header-card">
@@ -728,54 +750,103 @@ box-shadow: 0 20px 30px rgba(0,0,0,0.2);
             <label>Pilih Ikon Kategori</label>
             <div id="cat-icon-grid" class="icon-grid"></div>
           </div>
-Simpan Kategori
+          <button type="submit" class="btn-primary">Simpan Kategori</button>
+        </form>
+      </div>
+    </div>
 
+    <div id="wallet-modal" class="modal-overlay hidden" style="position:fixed; inset:0; background:rgba(15,23,42,0.65); display:flex; align-items:center; justify-content:center; z-index:9999; padding:16px;">
+      <div class="modal-box" style="background:#ffffff; width:100%; max-width:380px; border-radius:16px; padding:20px; box-shadow:0 10px 25px rgba(0,0,0,0.25);">
+        <div class="modal-head" style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+          <h3 id="wallet-modal-title" style="margin:0; font-size:18px; color:#1e293b;">Edit Dompet</h3>
+          <button type="button" id="btn-close-wallet-modal" class="btn-close" style="background:#f1f5f9; border:none; border-radius:8px; width:30px; height:30px; cursor:pointer; font-weight:bold;">X</button>
+        </div>
+        <form id="wallet-form">
+          <input type="hidden" id="wallet-edit-id" />
+          <div class="form-group" style="margin-bottom:14px;">
+            <label style="display:block; font-size:12px; font-weight:600; margin-bottom:6px; color:#475569;">Nama Dompet</label>
+            <input type="text" id="wallet-name-input" required placeholder="Contoh: Cash / Tunai" style="width:100%; box-sizing:border-box; padding:10px 12px; border:1px solid #cbd5e1; border-radius:10px;" />
+          </div>
+          <div class="form-group" style="margin-bottom:18px;">
+            <label style="display:block; font-size:12px; font-weight:600; margin-bottom:6px; color:#475569;">Saldo Awal (Rp)</label>
+            <input type="number" id="wallet-balance-input" required min="0" value="0" placeholder="0" style="width:100%; box-sizing:border-box; padding:10px 12px; border:1px solid #cbd5e1; border-radius:10px;" />
+          </div>
+          <button type="submit" class="btn-primary" style="width:100%; padding:12px; border-radius:10px; font-weight:bold;">Simpan Dompet</button>
+        </form>
+      </div>
+    </div>
 
-Edit Dompet
-X
+    <div id="app-toast" class="toast-box">
+      <span id="toast-icon">✅</span>
+      <span id="toast-msg">Pesan notifikasi</span>
+    </div>
 
+    <div id="confirm-modal" class="confirm-overlay hidden">
+      <div class="confirm-box">
+        <h4 id="confirm-title">Konfirmasi</h4>
+        <p id="confirm-desc">Apakah Anda yakin?</p>
+        <div class="confirm-actions">
+          <button type="button" id="btn-confirm-no" class="btn-cancel">Batal</button>
+          <button type="button" id="btn-confirm-yes" class="btn-danger">Ya, Lanjutkan</button>
+        </div>
+      </div>
+    </div>
 
+    <div id="pin-setup-modal" class="modal-overlay hidden" style="position:fixed; inset:0; background:rgba(15,23,42,0.65); align-items:center; justify-content:center; z-index:9999; padding:16px;">
+      <div class="modal-box" style="background:#ffffff; width:100%; max-width:340px; border-radius:16px; padding:20px; box-shadow:0 10px 25px rgba(0,0,0,0.25);">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+          <h3 style="margin:0; font-size:17px; color:#1e293b;">🔒 Atur PIN 4 Digit</h3>
+          <button type="button" id="btn-close-pin-setup" style="background:#f1f5f9; border:none; border-radius:8px; width:30px; height:30px; cursor:pointer; font-weight:bold;">X</button>
+        </div>
+        <form id="pin-setup-form">
+          <div style="margin-bottom:14px;">
+            <label style="display:block; font-size:12px; font-weight:600; margin-bottom:6px; color:#475569;">Masukkan 4 Digit Angka PIN Baru</label>
+            <input type="password" id="pin-new-input" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required placeholder="••••" style="width:100%; box-sizing:border-box; padding:12px; border:1px solid #cbd5e1; border-radius:10px; font-size:22px; text-align:center; letter-spacing:10px;" />
+          </div>
+          <div style="margin-bottom:14px; display:flex; align-items:center; gap:8px; background:#f8fafc; padding:10px; border-radius:10px; border:1px solid #e2e8f0;">
+            <input type="checkbox" id="pin-bio-checkbox" style="width:18px; height:18px; cursor:pointer;" />
+            <label for="pin-bio-checkbox" style="font-size:12px; color:#334155; cursor:pointer;">Gunakan juga <b>Sidik Jari / Face ID</b> (otomatis ke PIN jika gagal)</label>
+          </div>
+          <div style="display:flex; gap:8px;">
+            <button type="button" id="btn-disable-pin" class="hidden" style="flex:1; padding:11px; border-radius:10px; border:1px solid #fca5a5; background:#fef2f2; color:#dc2626; font-weight:bold; cursor:pointer;">Nonaktifkan</button>
+            <button type="submit" class="btn-primary" style="flex:2; padding:11px; border-radius:10px; font-weight:bold;">Simpan PIN</button>
+          </div>
+        </form>
+      </div>
+    </div>
 
-Nama Dompet
-Saldo Awal (Rp)
-Simpan Dompet
+    <div id="pin-lock-screen" class="hidden" style="position:fixed; inset:0; background:#0f172a; color:#fff; z-index:99999; flex-direction:column; align-items:center; justify-content:center; padding:24px;">
+      <div style="font-size:36px; margin-bottom:8px;">🔐</div>
+      <h3 style="margin:0 0 6px 0; font-size:19px;">Masukkan PIN KasKu</h3>
+      <p id="pin-lock-error" style="margin:0 0 20px 0; font-size:13px; color:#94a3b8; min-height:18px;">Ketik 4 digit PIN untuk masuk cepat</p>
+      
+      <div id="pin-dots" style="display:flex; gap:14px; margin-bottom:28px;">
+        <span class="pin-dot" style="width:14px; height:14px; border-radius:50%; border:2px solid #64748b;"></span>
+        <span class="pin-dot" style="width:14px; height:14px; border-radius:50%; border:2px solid #64748b;"></span>
+        <span class="pin-dot" style="width:14px; height:14px; border-radius:50%; border:2px solid #64748b;"></span>
+        <span class="pin-dot" style="width:14px; height:14px; border-radius:50%; border:2px solid #64748b;"></span>
+      </div>
 
+      <div style="display:grid; grid-template-columns:repeat(3, 72px); gap:14px; justify-content:center;">
+        <button type="button" class="pin-key" data-num="1" style="height:64px; border-radius:50%; border:none; background:#1e293b; color:#fff; font-size:22px; font-weight:bold; cursor:pointer;">1</button>
+        <button type="button" class="pin-key" data-num="2" style="height:64px; border-radius:50%; border:none; background:#1e293b; color:#fff; font-size:22px; font-weight:bold; cursor:pointer;">2</button>
+        <button type="button" class="pin-key" data-num="3" style="height:64px; border-radius:50%; border:none; background:#1e293b; color:#fff; font-size:22px; font-weight:bold; cursor:pointer;">3</button>
+        <button type="button" class="pin-key" data-num="4" style="height:64px; border-radius:50%; border:none; background:#1e293b; color:#fff; font-size:22px; font-weight:bold; cursor:pointer;">4</button>
+        <button type="button" class="pin-key" data-num="5" style="height:64px; border-radius:50%; border:none; background:#1e293b; color:#fff; font-size:22px; font-weight:bold; cursor:pointer;">5</button>
+        <button type="button" class="pin-key" data-num="6" style="height:64px; border-radius:50%; border:none; background:#1e293b; color:#fff; font-size:22px; font-weight:bold; cursor:pointer;">6</button>
+        <button type="button" class="pin-key" data-num="7" style="height:64px; border-radius:50%; border:none; background:#1e293b; color:#fff; font-size:22px; font-weight:bold; cursor:pointer;">7</button>
+        <button type="button" class="pin-key" data-num="8" style="height:64px; border-radius:50%; border:none; background:#1e293b; color:#fff; font-size:22px; font-weight:bold; cursor:pointer;">8</button>
+        <button type="button" class="pin-key" data-num="9" style="height:64px; border-radius:50%; border:none; background:#1e293b; color:#fff; font-size:22px; font-weight:bold; cursor:pointer;">9</button>
+        <button type="button" id="btn-pin-forgot" style="height:64px; border-radius:50%; border:none; background:transparent; color:#94a3b8; font-size:12px; cursor:pointer;">Lupa?</button>
+        <button type="button" class="pin-key" data-num="0" style="height:64px; border-radius:50%; border:none; background:#1e293b; color:#fff; font-size:22px; font-weight:bold; cursor:pointer;">0</button>
+        <button type="button" id="btn-pin-del" style="height:64px; border-radius:50%; border:none; background:transparent; color:#f87171; font-size:18px; font-weight:bold; cursor:pointer;">⌫</button>
+      </div>
 
-✅
-Pesan notifikasi
-Konfirmasi
-Apakah Anda yakin?
-Batal
-Ya, Lanjutkan
+      <button type="button" id="btn-pin-biometric" class="hidden" style="margin-top:20px; padding:10px 18px; border-radius:20px; border:1px solid #334155; background:#1e293b; color:#38bdf8; font-size:13px; cursor:pointer;">
+        👆 Gunakan Sidik Jari / Face ID
+      </button>
+    </div>
 
-
-🔒 Atur PIN 4 Digit
-X
-
-
-Masukkan 4 Digit Angka PIN Baru
-Gunakan juga Sidik Jari / Face ID (otomatis ke PIN jika gagal)
-Nonaktifkan
-Simpan PIN
-
-
-
-🔐
-Masukkan PIN KasKu
-Ketik 4 digit PIN untuk masuk cepat
-1
-2
-3
-4
-5
-6
-7
-8
-9
-Lupa?
-0
-⌫
-👆 Gunakan Sidik Jari / Face ID
   </div>
 
 <script>
@@ -989,7 +1060,7 @@ function fillGmailHelper() {
           btn.disabled = true;
           btn.innerHTML = '<span>Menghubungkan ke Gmail...</span>';
           try {
-            const userInfoRes = await fetch('www.https://googleapis.com/oauth2/v3/userinfo', {
+            const userInfoRes = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
               headers: { Authorization: 'Bearer ' + tokenResponse.access_token }
             });
             const userInfo = await userInfoRes.json();
