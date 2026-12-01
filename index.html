@@ -525,30 +525,6 @@ box-shadow: 0 20px 30px rgba(0,0,0,0.2);
       <p class="privacy-note">Hanya ID/Gmail & kata sandi yang diverifikasi di server. Seluruh data keuangan tersimpan pribadi di memori HP Anda.</p>
     </div>
 
-    <!-- DRAWER MENU -->
-    <div id="drawer-menu" class="drawer-backdrop hidden">
-      <div class="drawer-panel">
-        <div>
-          <div class="drawer-profile">
-            <div>
-              <h3>KasKu Menu</h3>
-              <p id="drawer-user">Pengguna</p>
-            </div>
-            <button type="button" id="btn-close-drawer" class="btn-close">✕</button>
-          </div>
-          <div class="nav-list">
-            <button type="button" class="nav-btn active" data-nav="dashboard">📊 Dashboard</button>
-            <button type="button" class="nav-btn" data-nav="categories">🏷️ Kategori</button>
-            <button type="button" class="nav-btn" data-nav="wallets">👛 Dompet</button>
-            <button type="button" class="nav-btn" data-nav="chart">📈 Diagram</button>
-            <button type="button" class="nav-btn" data-nav="ai-assistant">🤖 Asisten AI</button>
-            <button type="button" class="nav-btn" data-nav="settings">⚙️ Pengaturan</button>
-          </div>
-        </div>
-        <button type="button" id="btn-logout" class="btn-logout">🚪 Log Out</button>
-      </div>
-    </div>
-
     <!-- HALAMAN UTAMA -->
     <div id="main-screen" class="hidden">
       <div class="header-card">
@@ -682,36 +658,76 @@ box-shadow: 0 20px 30px rgba(0,0,0,0.2);
           <div><h5>Backup Data ke HP</h5><p>Unduh file cadangan (.json) untuk pindah HP</p></div>
           <span>↓</span>
         </div>
-Hapus Semua Data LokalKosongkan seluruh catatan di HP ini
-!
+        <label class="setting-row">
+          <div><h5>Pulihkan Data (Restore)</h5><p>Muat file backup dari HP lama</p></div>
+          <span>↑</span>
+          <input type="file" id="restore-file" accept=".json" class="hidden" />
+        </label>
+        <div class="setting-row" id="btn-reset-all" style="border-color:#fecdd3;background:#fff1f2;">
+          <div><h5 style="color:#e11d48;">Hapus Semua Data Lokal</h5><p>Kosongkan seluruh catatan di HP ini</p></div>
+          <span style="color:#e11d48;">!</span>
+        </div>
+      </div>
 
-+
+      <div id="fab-box" class="fab-container">
+        <button type="button" id="btn-open-modal">+</button>
+      </div>
+    </div>
 
-Catat Transaksi
-✕
+    <div id="tx-modal" class="modal-overlay hidden">
+      <div class="modal-sheet">
+        <div class="modal-head">
+          <h3>Catat Transaksi</h3>
+          <button type="button" id="btn-close-modal" class="btn-close">✕</button>
+        </div>
+        <form id="tx-form">
+          <div class="type-switch">
+            <button type="button" id="btn-type-in" class="type-in-active">+ Pendapatan</button>
+            <button type="button" id="btn-type-out" class="type-inactive">- Pengeluaran</button>
+          </div>
+          <input type="hidden" id="tx-type" value="income" />
+          <div class="form-group">
+            <label>Nominal (Rp)</label>
+            <input type="number" id="tx-amount" required placeholder="50000" min="1" />
+          </div>
+          <div class="form-group">
+            <label>Kategori</label>
+            <select id="tx-category" required></select>
+          </div>
+          <div class="form-group">
+            <label>Dompet</label>
+            <select id="tx-wallet" required></select>
+          </div>
+          <div class="form-group">
+            <label>Keterangan Tambahan</label>
+            <input type="text" id="tx-note" placeholder="Opsional (misal: Makan siang)" />
+          </div>
+          <div class="form-group">
+            <label>Tanggal</label>
+            <input type="date" id="tx-date" required />
+          </div>
+          <button type="submit" class="btn-primary">Simpan</button>
+        </form>
+      </div>
+    </div>
 
-
-
-+ Pendapatan
-- Pengeluaran
-
-
-Nominal (Rp)
-Kategori
-Dompet
-Keterangan Tambahan
-Tanggal
-Simpan
-
-
-Tambah Kategori
-✕
-
-
-
-
-Nama Kategori
-Pilih Ikon Kategori
+    <div id="cat-modal" class="modal-overlay hidden">
+      <div class="modal-sheet">
+        <div class="modal-head">
+          <h3 id="cat-modal-title">Tambah Kategori</h3>
+          <button type="button" id="btn-close-cat-modal" class="btn-close">✕</button>
+        </div>
+        <form id="cat-form">
+          <input type="hidden" id="cat-edit-idx" value="-1" />
+          <input type="hidden" id="cat-selected-icon" value="💰" />
+          <div class="form-group">
+            <label>Nama Kategori</label>
+            <input type="text" id="cat-name-input" required placeholder="Contoh: Gaji, Makan, Bensin..." />
+          </div>
+          <div class="form-group">
+            <label>Pilih Ikon Kategori</label>
+            <div id="cat-icon-grid" class="icon-grid"></div>
+          </div>
 Simpan Kategori
 
 
@@ -760,10 +776,9 @@ Lupa?
 0
 ⌫
 👆 Gunakan Sidik Jari / Face ID
-    <script>
-const SCRIPT_URL = "https://google.com";
-const GOOGLE_CLIENT_ID = "://googleusercontent.com";
 
+const SCRIPT_URL = "google.com";
+const GOOGLE_CLIENT_ID = "googleusercontent.com";
 let currentUser = localStorage.getItem('kasku_user');
 let transactions = [];
 let categories = { income: [], expense: [] };
