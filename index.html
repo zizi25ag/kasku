@@ -1,11 +1,1727 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>KasKu</title>
-</head>
-<body>
-  <h2>KasKu Online!</h2>
-</body>
-</html>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>KasKu - Pembukuan Harian</title>
+  <script src="https://google.com" async defer></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: #e2e8f0;
+      color: #1e293b;
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+    }
+    .hidden { display: none !important; }
+    #app {
+      width: 100%;
+      max-width: 440px;
+      background-color: #f8fafc;
+      min-height: 100vh;
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    /* LOGIN SCREEN */
+    #login-screen {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 36px 24px;
+      background: #ffffff;
+    }
+    .logo-box {
+      width: 64px;
+      height: 64px;
+      background: linear-gradient(135deg, #4f46e5, #6366f1);
+      color: #fff;
+      border-radius: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 16px;
+      font-size: 26px;
+      font-weight: 700;
+      box-shadow: 0 10px 20px rgba(79, 70, 229, 0.25);
+    }
+    .login-header { text-align: center; margin-bottom: 28px; }
+    .login-header h1 { font-size: 24px; font-weight: 700; color: #0f172a; }
+    .login-header p { font-size: 13px; color: #64748b; margin-top: 4px; }
+    .auth-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: #f1f5f9;
+      padding: 5px;
+      border-radius: 14px;
+      margin-bottom: 20px;
+    }
+    .auth-tabs button {
+      border: none;
+      padding: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+    .tab-active { background: #ffffff; color: #4f46e5; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+    .tab-inactive { background: transparent; color: #64748b; }
+    .form-group { margin-bottom: 14px; }
+    .form-group label {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: #475569;
+      margin-bottom: 6px;
+    }
+    .input-wrap { position: relative; }
+    input[type="text"], input[type="password"], input[type="number"], input[type="date"], select {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 12px;
+      border: 1px solid #cbd5e1;
+      font-size: 14px;
+      outline: none;
+      background: #fff;
+      color: #1e293b;
+    }
+    input:focus, select:focus { border-color: #4f46e5; box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.15); }
+    .btn-eye {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      color: #64748b;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-primary {
+      width: 100%;
+      background: #4f46e5;
+      color: #fff;
+      border: none;
+      padding: 13px;
+      border-radius: 14px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.25);
+    }
+    .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+    .divider {
+      display: flex;
+      align-items: center;
+      text-align: center;
+      margin: 20px 0;
+      color: #94a3b8;
+      font-size: 11px;
+      text-transform: uppercase;
+    }
+    .divider::before, .divider::after { content: ''; flex: 1; border-bottom: 1px solid #e2e8f0; }
+    .divider span { padding: 0 12px; }
+    .btn-gmail {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      background: #fff;
+      border: 1px solid #cbd5e1;
+      padding: 12px;
+      border-radius: 14px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #334155;
+      cursor: pointer;
+    }
+    .btn-gmail svg { width: 18px; height: 18px; flex-shrink: 0; }
+    .privacy-note { font-size: 11px; text-align: center; color: #94a3b8; margin-top: 24px; line-height: 1.5; }
+
+    /* SIDEBAR DRAWER MENU */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.5);
+      z-index: 60;
+      display: flex;
+    }
+    .drawer-panel {
+      width: 270px;
+      max-width: 80vw;
+      background: #ffffff;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 24px 16px;
+      box-shadow: 4px 0 24px rgba(0,0,0,0.15);
+    }
+    .drawer-profile {
+      padding-bottom: 18px;
+      border-bottom: 1px solid #f1f5f9;
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .drawer-profile h3 { font-size: 16px; font-weight: 700; color: #4f46e5; }
+    .drawer-profile p { font-size: 11px; color: #64748b; max-width: 180px; overflow: hidden; text-overflow: ellipsis; }
+    .nav-list { display: flex; flex-direction: column; gap: 6px; }
+    .nav-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: none;
+      background: transparent;
+      color: #475569;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: left;
+    }
+    .nav-btn.active { background: #eef2ff; color: #4f46e5; font-weight: 700; }
+    .btn-logout {
+      width: 100%;
+      padding: 13px;
+      border-radius: 12px;
+      border: none;
+      background: #fff1f2;
+      color: #e11d48;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* TOP HEADER & DASHBOARD */
+    #main-screen { flex: 1; display: flex; flex-direction: column; padding-bottom: 85px; }
+    .header-card {
+      background: linear-gradient(135deg, #4f46e5 0%, #4338ca 50%, #5b21b6 100%);
+      color: #fff;
+      padding: 20px 20px 26px;
+      border-bottom-left-radius: 28px;
+      border-bottom-right-radius: 28px;
+      box-shadow: 0 10px 25px rgba(67, 56, 202, 0.25);
+    }
+    .top-bar { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
+    .btn-menu {
+      background: rgba(255,255,255,0.18);
+      border: none;
+      color: #fff;
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      font-size: 20px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .top-bar small { font-size: 11px; color: #c7d2fe; display: block; }
+    .top-bar h2 { font-size: 15px; font-weight: 700; max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    .balance-box {
+      background: rgba(255,255,255,0.12);
+      border: 1px solid rgba(255,255,255,0.2);
+      border-radius: 20px;
+      padding: 16px;
+    }
+    .balance-box small { font-size: 12px; color: #e0e7ff; }
+    .balance-box h3 { font-size: 25px; font-weight: 700; margin-top: 4px; }
+    .summary-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(255,255,255,0.15);
+    }
+    .sum-item { display: flex; align-items: center; gap: 10px; }
+    .sum-icon { width: 30px; height: 30px; border-radius: 9px; display: flex; align-items: center; justify-content: center; font-weight: 700; }
+    .sum-in { background: rgba(52, 211, 153, 0.2); color: #6ee7b7; }
+    .sum-out { background: rgba(251, 113, 133, 0.2); color: #fda4af; }
+    .sum-item span { font-size: 11px; color: #c7d2fe; display: block; }
+    .sum-item strong { font-size: 13px; font-weight: 700; }
+    .text-green-light { color: #6ee7b7; }
+    .text-red-light { color: #fda4af; }
+
+    /* VIEWS & CARDS */
+    .view-section { padding: 18px 20px; }
+    .section-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    .section-head h4 { font-size: 15px; font-weight: 700; color: #1e293b; }
+    #filter-date { width: auto; padding: 6px 10px; font-size: 12px; border-radius: 10px; }
+
+    .item-list { display: flex; flex-direction: column; gap: 10px; }
+    .card-box {
+      background: #fff;
+      padding: 14px;
+      border-radius: 16px;
+      border: 1px solid #f1f5f9;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.03);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .tx-left { display: flex; align-items: center; gap: 11px; }
+    .tx-badge { width: 38px; height: 38px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-weight: 700; flex-shrink: 0; }
+    .badge-in { background: #ecfdf5; color: #059669; }
+    .badge-out { background: #fff1f2; color: #e11d48; }
+    .badge-wallet { background: #eef2ff; color: #4f46e5; }
+    .tx-title { font-size: 14px; font-weight: 600; color: #1e293b; }
+    .tx-sub { font-size: 11px; color: #64748b; margin-top: 2px; }
+    .tx-right { display: flex; align-items: center; gap: 6px; }
+    .tx-amount { font-size: 13px; font-weight: 700; }
+    .amt-in { color: #059669; }
+    .amt-out { color: #e11d48; }
+    .btn-mini { background: #f1f5f9; border: none; color: #475569; cursor: pointer; padding: 5px 8px; border-radius: 8px; font-size: 11px; font-weight: 600; }
+    .btn-mini.del { background: #fff1f2; color: #e11d48; }
+
+    /* DIAGRAM CHART */
+    .chart-card { background: #fff; padding: 18px; border-radius: 18px; border: 1px solid #f1f5f9; text-align: center; }
+    .date-range-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; text-align: left; }
+    .donut-wrap { position: relative; width: 170px; height: 170px; margin: 10px auto 18px; }
+    .donut-ring { width: 100%; height: 100%; border-radius: 50%; background: conic-gradient(#10b981 0% 50%, #f43f5e 50% 100%); display: flex; align-items: center; justify-content: center; }
+.donut-hole { width: 112px; height: 112px; background: #fff; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.donut-hole span { font-size: 10px; color: #64748b; }
+.donut-hole strong { font-size: 13px; color: #1e293b; margin-top: 2px; }
+.legend-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; text-align: left; }
+.legend-box { padding: 10px; border-radius: 12px; background: #f8fafc; }
+.legend-box small { font-size: 11px; color: #64748b; display: block; }
+.legend-box strong { font-size: 13px; }
+/* SETTINGS */
+.setting-row {
+background: #fff;
+padding: 14px;
+border-radius: 16px;
+border: 1px solid #f1f5f9;
+display: flex;
+justify-content: space-between;
+align-items: center;
+margin-bottom: 10px;
+cursor: pointer;
+}
+.setting-row h5 { font-size: 14px; font-weight: 700; }
+.setting-row p { font-size: 11px; color: #64748b; margin-top: 2px; }
+/* FAB & MODALS */
+.fab-container {
+position: fixed;
+bottom: 24px;
+width: 100%;
+max-width: 440px;
+padding: 0 20px;
+display: flex;
+justify-content: flex-end;
+pointer-events: none;
+}
+#btn-open-modal {
+pointer-events: auto;
+width: 56px;
+height: 56px;
+border-radius: 18px;
+background: #4f46e5;
+color: #fff;
+border: none;
+font-size: 28px;
+box-shadow: 0 10px 20px rgba(79, 70, 229, 0.35);
+cursor: pointer;
+}
+.modal-overlay {
+position: fixed;
+inset: 0;
+background: rgba(15, 23, 42, 0.5);
+z-index: 70;
+display: flex;
+align-items: flex-end;
+justify-content: center;
+}
+.modal-sheet {
+background: #fff;
+width: 100%;
+max-width: 440px;
+border-top-left-radius: 26px;
+border-top-right-radius: 26px;
+padding: 24px;
+}
+.modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+.modal-head h3 { font-size: 17px; font-weight: 700; }
+.btn-close { background: none; border: none; color: #64748b; font-size: 18px; font-weight: 700; cursor: pointer; }
+.type-switch {
+display: grid;
+grid-template-columns: 1fr 1fr;
+gap: 8px;
+background: #f1f5f9;
+padding: 5px;
+border-radius: 12px;
+margin-bottom: 14px;
+}
+.type-switch button { border: none; padding: 9px; border-radius: 9px; font-size: 12px; font-weight: 700; cursor: pointer; }
+.type-in-active { background: #10b981; color: #fff; }
+.type-out-active { background: #f43f5e; color: #fff; }
+.type-inactive { background: transparent; color: #475569; }
+.empty-state { text-align: center; padding: 36px 0; font-size: 12px; color: #94a3b8; }
+.icon-grid {
+display: grid;
+grid-template-columns: repeat(6, 1fr);
+gap: 8px;
+margin-top: 6px;
+}
+.icon-opt {
+aspect-ratio: 1;
+border-radius: 12px;
+border: 1.5px solid #e2e8f0;
+background: #f8fafc;
+font-size: 20px;
+display: flex;
+align-items: center;
+justify-content: center;
+cursor: pointer;
+}
+.icon-opt.selected {
+border-color: #4f46e5;
+background: #eef2ff;
+box-shadow: 0 0 0 2px rgba(79, 70, 229, 0.2);
+}
+/* DARK MODE THEME */
+body.dark-mode { background-color: #090d16; color: #f1f5f9; }
+body.dark-mode #app { background-color: #0f172a; box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.5); }
+body.dark-mode #login-screen,
+body.dark-mode .drawer-panel,
+body.dark-mode .modal-sheet,
+body.dark-mode .card-box,
+body.dark-mode .chart-card,
+body.dark-mode .setting-row,
+body.dark-mode .confirm-box {
+background-color: #1e293b;
+color: #f1f5f9;
+border-color: #334155;
+}
+body.dark-mode .login-header h1,
+body.dark-mode .section-head h4,
+body.dark-mode .tx-title,
+body.dark-mode .modal-head h3,
+body.dark-mode .setting-row h5,
+body.dark-mode .donut-hole strong { color: #f8fafc; }
+body.dark-mode .auth-tabs,
+body.dark-mode .type-switch,
+body.dark-mode .legend-box,
+body.dark-mode .icon-opt { background-color: #0f172a; border-color: #334155; color: #cbd5e1; }
+body.dark-mode .tab-active { background-color: #1e293b; color: #818cf8; }
+body.dark-mode input[type="text"],
+body.dark-mode input[type="password"],
+body.dark-mode input[type="number"],
+body.dark-mode input[type="date"],
+body.dark-mode select {
+background-color: #0f172a;
+border-color: #334155;
+color: #f8fafc;
+}
+body.dark-mode .donut-hole { background-color: #1e293b; }
+body.dark-mode .nav-btn { color: #cbd5e1; }
+body.dark-mode .nav-btn.active { background-color: rgba(99, 102, 241, 0.2); color: #818cf8; }
+body.dark-mode .btn-gmail { background-color: #0f172a; border-color: #334155; color: #f1f5f9; }
+body.dark-mode .btn-mini { background-color: #334155; color: #e2e8f0; }
+/* TOAST NOTIFICATION PROFESIONAL */
+.toast-box {
+position: fixed;
+top: 20px;
+left: 50%;
+transform: translateX(-50%) translateY(-20px);
+background: #1e293b;
+color: #fff;
+padding: 12px 18px;
+border-radius: 14px;
+font-size: 13px;
+font-weight: 600;
+box-shadow: 0 10px 25px rgba(0,0,0,0.25);
+z-index: 999;
+display: flex;
+align-items: center;
+gap: 10px;
+max-width: 90vw;
+opacity: 0;
+pointer-events: none;
+transition: all 0.25s ease;
+}
+.toast-box.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+.toast-box.success { border-left: 4px solid #10b981; }
+.toast-box.error { border-left: 4px solid #f43f5e; }
+/* CUSTOM CONFIRM DIALOG */
+.confirm-overlay {
+position: fixed;
+inset: 0;
+background: rgba(15, 23, 42, 0.6);
+backdrop-filter: blur(2px);
+z-index: 90;
+display: flex;
+align-items: center;
+justify-content: center;
+padding: 20px;
+}
+.confirm-box {
+background: #fff;
+width: 100%;
+max-width: 340px;
+border-radius: 22px;
+padding: 22px;
+text-align: center;
+box-shadow: 0 20px 30px rgba(0,0,0,0.2);
+}
+.confirm-box h4 { font-size: 16px; font-weight: 700; margin-bottom: 8px; }
+.confirm-box p { font-size: 13px; color: #64748b; line-height: 1.5; margin-bottom: 20px; }
+.confirm-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.btn-cancel { background: #f1f5f9; color: #475569; border: none; padding: 11px; border-radius: 12px; font-weight: 700; font-size: 13px; cursor: pointer; }
+.btn-danger { background: #e11d48; color: #fff; border: none; padding: 11px; border-radius: 12px; font-weight: 700; font-size: 13px; cursor: pointer; }
+
+
+Rp
+KasKu Harian
+Akun tersinkronisasi, kas tersimpan di HP
+Masuk (Login)
+Daftar Baru
+
+
+
+ID Pengguna / Gmail
+Kata Sandi
+Lihat
+
+
+Masuk Sekarang
+
+Atau isi cepat
+
+
+Masuk Langsung dengan Gmail
+Hanya ID/Gmail & kata sandi yang diverifikasi di server. Seluruh data keuangan tersimpan pribadi di memori HP Anda.
+KasKu Menu
+Pengguna
+✕
+
+
+📊 Dashboard
+🏷️ Kategori
+👛 Dompet
+📈 Diagram
+🤖 Asisten AI
+⚙️ Pengaturan
+
+
+🚪 Log Out
+
+☰
+
+Akun Aktif
+Pengguna
+
+
+
+Total Saldo Semua Dompet
+Rp 0
+
+
+↓
+PemasukanRp 0
+
+
+↑
+PengeluaranRp 0
+
+
+
+Riwayat Transaksi
+
+
+
+Kelola Kategori
++ Tambah
+
+
+Pendapatan
+Pengeluaran
+
+
+Daftar Dompet
++ Dompet
+
+
+Diagram Arus Kas
+
+
+Dari Tanggal
+Sampai Tanggal
+
+
+
+
+Selisih
+Rp 0
+
+
+
+
+
+🟢 Pendapatan (0%)
+Rp 0
+
+
+🔴 Pengeluaran (0%)
+Rp 0
+
+
+
+🤖 Asisten Keuangan AI
+Tanyakan analisis saldo, saran hemat, atau simulasi tabungan berdasarkan catatan keuanganmu.
+Halo! Saya siap membantu menghitung dan menganalisis keuanganmu. Mau cek apa hari ini?
+
+📊 Analisis Keuangan
+💰 Batas Harian
+🎯 Strategi Tabungan
+Kirim
+
+
+Pengaturan Perangkat
+
+Mode Gelap (Dark Mode)Tampilan nyaman di mata saat malam hari
+
+
+
+Konfirmasi Hapus DataTampilkan peringatan sebelum menghapus
+
+
+
+
+Kunci PIN Masuk Cepat (4 Digit)
+Nonaktif — Ketuk untuk mengatur PIN
+›
+
+
+Backup Data ke HPUnduh file cadangan (.json) untuk pindah HP
+↓
+Hapus Semua Data LokalKosongkan seluruh catatan di HP ini
+!
+
++
+
+Catat Transaksi
+✕
+
+
+
++ Pendapatan
+- Pengeluaran
+
+
+Nominal (Rp)
+Kategori
+Dompet
+Keterangan Tambahan
+Tanggal
+Simpan
+
+
+Tambah Kategori
+✕
+
+
+
+
+Nama Kategori
+Pilih Ikon Kategori
+Simpan Kategori
+
+
+Edit Dompet
+X
+
+
+
+Nama Dompet
+Saldo Awal (Rp)
+Simpan Dompet
+
+
+✅
+Pesan notifikasi
+Konfirmasi
+Apakah Anda yakin?
+Batal
+Ya, Lanjutkan
+
+
+🔒 Atur PIN 4 Digit
+X
+
+
+Masukkan 4 Digit Angka PIN Baru
+Gunakan juga Sidik Jari / Face ID (otomatis ke PIN jika gagal)
+Nonaktifkan
+Simpan PIN
+
+
+
+🔐
+Masukkan PIN KasKu
+Ketik 4 digit PIN untuk masuk cepat
+1
+2
+3
+4
+5
+6
+7
+8
+9
+Lupa?
+0
+⌫
+👆 Gunakan Sidik Jari / Face ID
+
+const SCRIPT_URL = "google.com";
+const GOOGLE_CLIENT_ID = "googleusercontent.com";
+let currentUser = localStorage.getItem('kasku_user');
+let transactions = [];
+let categories = { income: [], expense: [] };
+let wallets = [];
+let settings = { confirmDelete: true };
+let activeCatTab = 'income';
+const CATEGORY_ICONS = [
+'💰', '💵', '📈', '🏦', '🎁', '💼',
+'🍔', '☕', '🚗', '⛽', '🔧', '🛒',
+'🏠', '⚡', '📱', '🏥', '🎓', '✈️'
+];
+// Inisialisasi Google Identity Services untuk Login Gmail Langsung di GitHub
+window.addEventListener('load', () => {
+if (window.google && google.accounts && google.accounts.id) {
+google.accounts.id.initialize({
+client_id: GOOGLE_CLIENT_ID,
+callback: handleGoogleCredentialResponse
+});
+}
+});
+async function handleGoogleCredentialResponse(response) {
+const btn = document.getElementById('btn-fill-gmail');
+const orig = btn.innerHTML;
+btn.disabled = true;
+btn.innerHTML = 'Memverifikasi akun Gmail...';
+try {
+const res = await fetch(SCRIPT_URL, {
+method: 'POST',
+headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+body: JSON.stringify({ action: 'google_login', credential: response.credential })
+});
+const result = await res.json();
+if (result && result.status === 'success') {
+currentUser = result.user_id;
+localStorage.setItem('kasku_user', currentUser);
+showDashboard();
+showToast('Berhasil masuk dengan Gmail!');
+} else {
+showToast(result.message || 'Gagal masuk dengan Gmail', 'error');
+}
+} catch (err) {
+showToast('Koneksi gagal saat verifikasi Gmail.', 'error');
+} finally {
+btn.disabled = false;
+btn.innerHTML = orig;
+}
+}
+document.addEventListener('DOMContentLoaded', () => {
+// Auth Listeners
+document.getElementById('tab-login').addEventListener('click', () => switchAuthMode('login'));
+document.getElementById('tab-register').addEventListener('click', () => switchAuthMode('register'));
+document.getElementById('btn-toggle-pwd').addEventListener('click', togglePassword);
+document.getElementById('btn-fill-gmail').addEventListener('click', fillGmailHelper);
+document.getElementById('auth-form').addEventListener('submit', handleAuthSubmit);
+// Drawer Menu Listeners
+document.getElementById('btn-open-drawer').addEventListener('click', () => document.getElementById('drawer-menu').classList.remove('hidden'));
+document.getElementById('btn-close-drawer').addEventListener('click', () => document.getElementById('drawer-menu').classList.add('hidden'));
+document.getElementById('drawer-menu').addEventListener('click', (e) => {
+if (e.target.id === 'drawer-menu') document.getElementById('drawer-menu').classList.add('hidden');
+});
+document.querySelectorAll('[data-nav]').forEach(btn => {
+btn.addEventListener('click', () => navigateTo(btn.getAttribute('data-nav')));
+});
+document.getElementById('btn-logout').addEventListener('click', logout);
+// Dashboard & Modal Transaksi
+document.getElementById('filter-date').addEventListener('change', renderTransactions);
+document.getElementById('btn-open-modal').addEventListener('click', openModal);
+document.getElementById('btn-close-modal').addEventListener('click', closeModal);
+document.getElementById('btn-type-in').addEventListener('click', () => setTxType('income'));
+document.getElementById('btn-type-out').addEventListener('click', () => setTxType('expense'));
+document.getElementById('tx-form').addEventListener('submit', handleTxSubmit);
+document.getElementById('transaction-list').addEventListener('click', (e) => {
+const del = e.target.closest('[data-delete-id]');
+if (del) deleteTransaction(Number(del.getAttribute('data-delete-id')));
+});
+// Kategori Listeners
+document.getElementById('cat-tab-in').addEventListener('click', () => { activeCatTab = 'income'; renderCategories(); });
+document.getElementById('cat-tab-out').addEventListener('click', () => { activeCatTab = 'expense'; renderCategories(); });
+document.getElementById('btn-add-cat').addEventListener('click', () => openCatModal(-1));
+document.getElementById('btn-close-cat-modal').addEventListener('click', closeCatModal);
+document.getElementById('cat-form').addEventListener('submit', handleCatSubmit);
+// Dompet Listeners
+document.getElementById('btn-add-wallet').addEventListener('click', addWallet);
+// Diagram Listeners
+document.getElementById('chart-start').addEventListener('change', renderChart);
+document.getElementById('chart-end').addEventListener('change', renderChart);
+// Pengaturan Listeners
+document.getElementById('chk-confirm').addEventListener('change', (e) => {
+settings.confirmDelete = e.target.checked;
+saveAllData();
+});
+document.getElementById('btn-backup').addEventListener('click', backupData);
+document.getElementById('restore-file').addEventListener('change', restoreData);
+document.getElementById('btn-reset-all').addEventListener('click', resetAllLocalData);
+document.getElementById('chk-darkmode').addEventListener('change', (e) => {
+settings.darkMode = e.target.checked;
+applyDarkMode();
+saveAllData();
+showToast(settings.darkMode ? 'Mode Gelap diaktifkan' : 'Mode Terang diaktifkan');
+});
+initApp();
+});
+function initApp() {
+const now = new Date();
+const today = now.toISOString().split('T');
+document.getElementById('tx-date').value = today;
+// Set default tanggal diagram: Tgl 1 s.d. akhir bulan berjalan
+const firstDay = new Date(now.getFullYear(), now.getMonth(), 1);
+const lastDay = new Date(now.getFullYear(), now.getMonth() + 1, 0);
+document.getElementById('chart-start').value = formatYMD(firstDay);
+document.getElementById('chart-end').value = formatYMD(lastDay);
+if (localStorage.getItem('kasku_dark_global') === 'true') {
+document.body.classList.add('dark-mode');
+}
+if (currentUser) {
+showDashboard();
+} else {
+document.getElementById('login-screen').classList.remove('hidden');
+document.getElementById('main-screen').classList.add('hidden');
+}
+}
+function formatYMD(d) {
+const y = d.getFullYear();
+const m = String(d.getMonth() + 1).padStart(2, '0');
+const day = String(d.getDate()).padStart(2, '0');
+return y + '-' + m + '-' + day;
+}
+// ==================== NAVIGASI MENU ====================
+function navigateTo(page) {
+document.getElementById('drawer-menu').classList.add('hidden');
+document.querySelectorAll('[data-nav]').forEach(b => b.classList.remove('active'));
+document.querySelector('[data-nav="' + page + '"]').classList.add('active');
+['dashboard', 'categories', 'wallets', 'chart', 'ai-assistant', 'settings'].forEach(v => {
+const el = document.getElementById('view-' + v);
+if (el) el.classList.add('hidden');
+});
+document.getElementById('view-' + page).classList.remove('hidden');
+document.getElementById('fab-box').classList.toggle('hidden', page !== 'dashboard');
+if (page === 'dashboard') renderTransactions();
+if (page === 'categories') renderCategories();
+if (page === 'wallets') renderWallets();
+if (page === 'chart') renderChart();
+}
+// ==================== AUTENTIKASI ====================
+function switchAuthMode(mode) {
+document.getElementById('auth-mode').value = mode;
+document.getElementById('tab-login').className = mode === 'login' ? 'tab-active' : 'tab-inactive';
+document.getElementById('tab-register').className = mode === 'register' ? 'tab-active' : 'tab-inactive';
+document.getElementById('auth-submit-btn').innerHTML = mode === 'login' ? 'Masuk Sekarang' : 'Daftar Akun Baru';
+}
+function togglePassword() {
+const pwd = document.getElementById('auth-password');
+const btn = document.getElementById('btn-toggle-pwd');
+pwd.type = pwd.type === 'password' ? 'text' : 'password';
+btn.innerText = pwd.type === 'password' ? 'Lihat' : 'Tutup';
+}
+function fillGmailHelper() {
+// Jika dibuka langsung dari iframe Google Apps Script
+if (window.google && google.script && google.script.run) {
+const btn = document.getElementById('btn-fill-gmail');
+if (btn.disabled) return;
+btn.disabled = true;
+const orig = btn.innerHTML;
+btn.innerHTML = 'Menghubungkan ke Gmail...';
+google.script.run
+.withSuccessHandler((res) => {
+btn.disabled = false;
+btn.innerHTML = orig;
+if (res && res.status === 'success') {
+currentUser = res.user_id;
+localStorage.setItem('kasku_user', currentUser);
+showDashboard();
+} else {
+showToast(res.message, 'error');
+}
+})
+.withFailureHandler((err) => {
+btn.disabled = false;
+btn.innerHTML = orig;
+alert('Gagal terhubung ke Gmail: ' + err.message);
+})
+.loginWithGoogleAccount();
+return;
+}
+// Jika dibuka dari GitHub Pages -> Gunakan Google Identity Services
+if (window.google && google.accounts && google.accounts.id) {
+google.accounts.id.prompt((notification) => {
+if (notification.isNotDisplayed() || notification.isSkippedMoment()) {
+// Fallback jika One Tap diblokir browser: munculkan popup pilih akun OAuth2
+const client = google.accounts.oauth2.initTokenClient({
+client_id: GOOGLE_CLIENT_ID,
+scope: 'email profile',
+callback: async (tokenResponse) => {
+if (tokenResponse && tokenResponse.access_token) {
+const btn = document.getElementById('btn-fill-gmail');
+const orig = btn.innerHTML;
+btn.disabled = true;
+btn.innerHTML = 'Menghubungkan ke Gmail...';
+try {
+const userInfoRes = await fetch('googleapis.com', {
+headers: { Authorization: 'Bearer ' + tokenResponse.access_token }
+});
+const userInfo = await userInfoRes.json();
+if (userInfo.email) {
+// Daftarkan/Verifikasi ke Apps Script
+const res = await fetch(SCRIPT_URL, {
+method: 'POST',
+headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+body: JSON.stringify({ action: 'register', user_id: userInfo.email.toLowerCase(), password: 'GOOGLE_AUTH' })
+});
+const result = await res.json();
+if (result.status === 'success' || (result.message && result.message.includes('sudah terdaftar'))) {
+currentUser = userInfo.email.toLowerCase();
+localStorage.setItem('kasku_user', currentUser);
+showDashboard();
+showToast('Berhasil masuk dengan Gmail!');
+} else {
+showToast(result.message, 'error');
+}
+}
+} catch (e) {
+showToast('Gagal mengambil profil Gmail.', 'error');
+} finally {
+btn.disabled = false;
+btn.innerHTML = orig;
+}
+}
+}
+});
+client.requestAccessToken();
+}
+});
+} else {
+showToast('Layanan Google sedang memuat, coba klik sekali lagi.', 'error');
+}
+}
+async function handleAuthSubmit(e) {
+e.preventDefault();
+const mode = document.getElementById('auth-mode').value;
+const userId = document.getElementById('auth-userid').value.trim().toLowerCase();
+const password = document.getElementById('auth-password').value.trim();
+const btn = document.getElementById('auth-submit-btn');
+if (btn.disabled) return;
+btn.disabled = true;
+btn.innerHTML = 'Menghubungkan...';
+try {
+const res = await fetch(SCRIPT_URL, {
+method: 'POST',
+headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+body: JSON.stringify({ action: mode, user_id: userId, password: password })
+});
+const result = await res.json();
+if (result.status === 'success') {
+currentUser = result.user_id;
+localStorage.setItem('kasku_user', currentUser);
+e.target.reset();
+showDashboard();
+} else {
+alert(result.message);
+}
+} catch (err) {
+alert("Koneksi sibuk atau terputus. Silakan coba lagi.");
+} finally {
+btn.disabled = false;
+switchAuthMode(mode);
+}
+}
+function logout() {
+localStorage.removeItem('kasku_user');
+currentUser = null;
+document.getElementById('drawer-menu').classList.add('hidden');
+initApp();
+}
+function showDashboard() {
+document.getElementById('login-screen').classList.add('hidden');
+document.getElementById('main-screen').classList.remove('hidden');
+document.getElementById('display-user').innerText = currentUser;
+document.getElementById('drawer-user').innerText = currentUser;
+loadAllData();
+navigateTo('dashboard');
+}
+// ==================== PENYIMPANAN LOKAL ====================
+function loadAllData() {
+const rawTx = localStorage.getItem('kasku_data_' + currentUser);
+transactions = rawTx ? JSON.parse(rawTx) : [];
+const rawCat = localStorage.getItem('kasku_cat_' + currentUser);
+categories = rawCat ? JSON.parse(rawCat) : {
+income: [
+{ name: 'Gaji', icon: '💵' },
+{ name: 'Investasi', icon: '📈' },
+{ name: 'Penjualan', icon: '💰' },
+{ name: 'Bonus', icon: '🎁' }
+],
+expense: [
+{ name: 'Makan', icon: '🍔' },
+{ name: 'Transport', icon: '🚗' },
+{ name: 'Service Kendaraan', icon: '🔧' },
+{ name: 'Belanja Harian', icon: '🛒' }
+]
+};
+const rawWal = localStorage.getItem('kasku_wal_' + currentUser);
+wallets = rawWal ? JSON.parse(rawWal) : [
+{ id: 'w1', name: 'Cash / Tunai', initial: 0 },
+{ id: 'w2', name: 'Tabungan Bank', initial: 0 },
+{ id: 'w3', name: 'Investasi', initial: 0 }
+];
+const rawSet = localStorage.getItem('kasku_set_' + currentUser);
+settings = rawSet ? JSON.parse(rawSet) : { confirmDelete: true, darkMode: false };
+document.getElementById('chk-confirm').checked = settings.confirmDelete;
+applyDarkMode();
+}
+function saveAllData() {
+localStorage.setItem('kasku_data_' + currentUser, JSON.stringify(transactions));
+localStorage.setItem('kasku_cat_' + currentUser, JSON.stringify(categories));
+localStorage.setItem('kasku_wal_' + currentUser, JSON.stringify(wallets));
+localStorage.setItem('kasku_set_' + currentUser, JSON.stringify(settings));
+}
+function formatRupiah(num) {
+return 'Rp ' + Number(num).toLocaleString('id-ID');
+}
+// ==================== TRANSAKSI & DASHBOARD ====================
+function handleTxSubmit(e) {
+e.preventDefault();
+const type = document.getElementById('tx-type').value;
+const amount = parseFloat(document.getElementById('tx-amount').value);
+const category = document.getElementById('tx-category').value;
+const walletId = document.getElementById('tx-wallet').value;
+const note = document.getElementById('tx-note').value.trim();
+const date = document.getElementById('tx-date').value;
+transactions.unshift({ id: Date.now(), type, amount, category, walletId, note, date });
+saveAllData();
+closeModal();
+e.target.reset();
+document.getElementById('tx-date').value = new Date().toISOString().split('T');
+setTxType('income');
+renderTransactions();
+showToast('Transaksi berhasil disimpan');
+}
+function deleteTransaction(id) {
+const runDelete = () => {
+transactions = transactions.filter(t => t.id !== id);
+saveAllData();
+renderTransactions();
+showToast('Transaksi dihapus');
+};
+if (settings.confirmDelete) {
+showConfirm('Hapus Transaksi?', 'Catatan transaksi ini akan dihapus dari riwayat.', runDelete);
+} else {
+runDelete();
+}
+}
+function renderTransactions() {
+const listEl = document.getElementById('transaction-list');
+const filterDate = document.getElementById('filter-date').value;
+listEl.innerHTML = '';
+let totalIn = 0;
+let totalOut = 0;
+let initialWallets = wallets.reduce((acc, w) => acc + Number(w.initial || 0), 0);
+transactions.forEach(t => {
+if (t.type === 'income') totalIn += t.amount;
+else totalOut += t.amount;
+});
+document.getElementById('total-income').innerText = formatRupiah(totalIn);
+document.getElementById('total-expense').innerText = formatRupiah(totalOut);
+document.getElementById('total-balance').innerText = formatRupiah(initialWallets + totalIn - totalOut);
+const filtered = filterDate ? transactions.filter(t => t.date === filterDate) : transactions;
+if (filtered.length === 0) {
+listEl.innerHTML = 'Belum ada catatan transaksi' + (filterDate ? ' pada tanggal ini' : '') + '.';
+return;
+}
+filtered.forEach(t => {
+const isIncome = t.type === 'income';
+const wal = wallets.find(w => w.id === t.walletId);
+const walName = wal ? wal.name : 'Cash';
+const titleText = t.category ? (t.category + (t.note ? ' - ' + t.note : '')) : t.note;
+const allCats = categories[t.type] || [];
+const foundCat = allCats.find(c => (typeof c === 'string' ? c : c.name) === t.category);
+const badgeSymbol = foundCat && typeof foundCat !== 'string' ? foundCat.icon : (isIncome ? '↓' : '↑');
+const item = document.createElement('div');
+item.className = 'card-box';
+item.innerHTML =
+'' +
+'' + badgeSymbol + '' +
+'' +
+'' + titleText + '' +
+'' + t.date + ' • ' + walName + '' +
+'' +
+'' +
+'' +
+'' + (isIncome ? '+' : '-') + ' ' + formatRupiah(t.amount) + '' +
+'✕' +
+'';
+listEl.appendChild(item);
+});
+}
+// ==================== KELOLA KATEGORI ====================
+function renderCategories() {
+document.getElementById('cat-tab-in').className = activeCatTab === 'income' ? 'type-in-active' : 'type-inactive';
+document.getElementById('cat-tab-out').className = activeCatTab === 'expense' ? 'type-out-active' : 'type-inactive';
+const listEl = document.getElementById('category-list');
+listEl.innerHTML = '';
+const items = categories[activeCatTab] || [];
+items.forEach((cat, idx) => {
+const catName = typeof cat === 'string' ? cat : cat.name;
+const catIcon = typeof cat === 'string' ? (activeCatTab === 'income' ? '💰' : '🛒') : cat.icon;
+const div = document.createElement('div');
+div.className = 'card-box';
+div.innerHTML =
+'' +
+'' + catIcon + '' +
+'' + catName + '' +
+'' +
+'' +
+'Edit' +
+'Hapus' +
+'';
+listEl.appendChild(div);
+});
+}
+function openCatModal(idx) {
+const isEdit = idx >= 0;
+document.getElementById('cat-edit-idx').value = idx;
+document.getElementById('cat-modal-title').innerText = isEdit ? 'Edit Kategori' : 'Tambah Kategori';
+let currentName = '';
+let currentIcon = activeCatTab === 'income' ? '💵' : '🍔';
+if (isEdit) {
+const item = categories[activeCatTab][idx];
+currentName = typeof item === 'string' ? item : item.name;
+currentIcon = typeof item === 'string' ? currentIcon : item.icon;
+}
+document.getElementById('cat-name-input').value = currentName;
+document.getElementById('cat-selected-icon').value = currentIcon;
+renderIconGrid(currentIcon);
+document.getElementById('cat-modal').classList.remove('hidden');
+}
+function closeCatModal() {
+document.getElementById('cat-modal').classList.add('hidden');
+}
+function renderIconGrid(selectedIcon) {
+const grid = document.getElementById('cat-icon-grid');
+grid.innerHTML = '';
+CATEGORY_ICONS.forEach(ic => {
+const btn = document.createElement('button');
+btn.type = 'button';
+btn.className = 'icon-opt' + (ic === selectedIcon ? ' selected' : '');
+btn.innerText = ic;
+btn.onclick = function () {
+document.getElementById('cat-selected-icon').value = ic;
+renderIconGrid(ic);
+};
+grid.appendChild(btn);
+});
+}
+function handleCatSubmit(e) {
+e.preventDefault();
+const idx = parseInt(document.getElementById('cat-edit-idx').value, 10);
+const name = document.getElementById('cat-name-input').value.trim();
+const icon = document.getElementById('cat-selected-icon').value;
+if (!name) return;
+if (idx >= 0) {
+categories[activeCatTab][idx] = { name: name, icon: icon };
+} else {
+categories[activeCatTab].push({ name: name, icon: icon });
+}
+saveAllData();
+closeCatModal();
+renderCategories();
+showToast('Kategori berhasil disimpan');
+}
+function deleteCategory(idx) {
+if (settings.confirmDelete && !confirm('Hapus kategori ini?')) return;
+categories[activeCatTab].splice(idx, 1);
+saveAllData();
+renderCategories();
+}
+// ==================== KELOLA DOMPET ====================
+function renderWallets() {
+const listEl = document.getElementById('wallet-list');
+listEl.innerHTML = '';
+wallets.forEach((w, idx) => {
+let saldo = Number(w.initial || 0);
+transactions.forEach(t => {
+if (t.walletId === w.id) {
+saldo += t.type === 'income' ? t.amount : -t.amount;
+}
+});
+const div = document.createElement('div');
+div.className = 'card-box';
+const delBtn = wallets.length > 1 ? 'Hapus' : '';
+div.innerHTML =
+'' +
+'👛' +
+'' +
+'' + w.name + '' +
+'Saldo: ' + formatRupiah(saldo) + '' +
+'' +
+'' +
+'' +
+'Edit' +
+delBtn +
+'';
+listEl.appendChild(div);
+});
+}
+function addWallet() {
+document.getElementById('wallet-modal-title').innerText = 'Tambah Dompet Baru';
+document.getElementById('wallet-edit-id').value = '-1';
+document.getElementById('wallet-name-input').value = '';
+document.getElementById('wallet-balance-input').value = '0';
+document.getElementById('wallet-modal').classList.remove('hidden');
+}
+function editWallet(idx) {
+const w = wallets[idx];
+document.getElementById('wallet-modal-title').innerText = 'Edit Dompet';
+document.getElementById('wallet-edit-id').value = idx;
+document.getElementById('wallet-name-input').value = w.name;
+document.getElementById('wallet-balance-input').value = w.initial || 0;
+document.getElementById('wallet-modal').classList.remove('hidden');
+}
+document.getElementById('btn-close-wallet-modal').addEventListener('click', () => {
+document.getElementById('wallet-modal').classList.add('hidden');
+});
+document.getElementById('wallet-form').addEventListener('submit', (e) => {
+e.preventDefault();
+const idx = parseInt(document.getElementById('wallet-edit-id').value, 10);
+const name = document.getElementById('wallet-name-input').value.trim();
+const initBal = parseFloat(document.getElementById('wallet-balance-input').value) || 0;
+if (!name) return;
+if (idx === -1) {
+wallets.push({ id: 'w_' + Date.now(), name: name, initial: initBal });
+} else {
+wallets[idx].name = name;
+wallets[idx].initial = initBal;
+}
+saveAllData();
+renderWallets();
+renderTransactions();
+document.getElementById('wallet-modal').classList.add('hidden');
+});
+function deleteWallet(idx) {
+const jalankanHapus = () => {
+wallets.splice(idx, 1);
+saveAllData();
+renderWallets();
+renderTransactions();
+};
+if (!settings.confirmDelete) {
+jalankanHapus();
+return;
+}
+const modal = document.getElementById('confirm-modal');
+document.getElementById('confirm-title').innerText = 'Hapus Dompet';
+document.getElementById('confirm-desc').innerText = 'Apakah Anda yakin ingin menghapus dompet ini?';
+modal.classList.remove('hidden');
+document.getElementById('btn-confirm-no').onclick = () => {
+modal.classList.add('hidden');
+};
+document.getElementById('btn-confirm-yes').onclick = () => {
+modal.classList.add('hidden');
+jalankanHapus();
+};
+}
+// ==================== DIAGRAM PERSENTASE ====================
+function renderChart() {
+const start = document.getElementById('chart-start').value;
+const end = document.getElementById('chart-end').value;
+let sumIn = 0;
+let sumOut = 0;
+transactions.forEach(t => {
+if ((!start || t.date >= start) && (!end || t.date <= end)) {
+if (t.type === 'income') sumIn += t.amount;
+else sumOut += t.amount;
+}
+});
+const total = sumIn + sumOut;
+const pctIn = total > 0 ? Math.round((sumIn / total) * 100) : 0;
+const pctOut = total > 0 ? 100 - pctIn : 0;
+document.getElementById('pct-in').innerText = pctIn + '%';
+document.getElementById('pct-out').innerText = pctOut + '%';
+document.getElementById('chart-in-val').innerText = formatRupiah(sumIn);
+document.getElementById('chart-out-val').innerText = formatRupiah(sumOut);
+document.getElementById('chart-net').innerText = formatRupiah(sumIn - sumOut);
+const ring = document.getElementById('donut-ring');
+if (total === 0) {
+ring.style.background = '#e2e8f0';
+} else {
+ring.style.background = 'conic-gradient(#10b981 0% ' + pctIn + '%, #f43f5e ' + pctIn + '% 100%)';
+}
+}
+// ==================== BACKUP, RESTORE & RESET ====================
+function backupData() {
+const payload = {
+app: "KasKu",
+user: currentUser,
+exportedAt: new Date().toISOString(),
+data: transactions,
+categories,
+wallets
+};
+const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+const url = URL.createObjectURL(blob);
+const a = document.createElement('a');
+a.href = url;
+a.download = 'Backup_KasKu_' + currentUser + '_' + new Date().toISOString().slice(0, 10) + '.json';
+a.click();
+URL.revokeObjectURL(url);
+}
+function restoreData(event) {
+const file = event.target.files;
+if (!file) return;
+const reader = new FileReader();
+reader.onload = function (e) {
+try {
+const parsed = JSON.parse(e.target.result);
+if (parsed && Array.isArray(parsed.data)) {
+transactions = parsed.data;
+if (parsed.categories) categories = parsed.categories;
+if (parsed.wallets) wallets = parsed.wallets;
+saveAllData();
+navigateTo('dashboard');
+showToast('Berhasil memulihkan ' + transactions.length + ' transaksi!');
+} else {
+showToast('Format file backup tidak valid.', 'error');
+}
+} catch (err) {
+alert('Gagal membaca file backup.');
+}
+event.target.value = '';
+};
+reader.readAsText(file);
+}
+function resetAllLocalData() {
+showConfirm('Reset Semua Data?', 'Seluruh transaksi, kategori, dan dompet di HP ini akan dihapus permanen.', () => {
+localStorage.removeItem('kasku_data_' + currentUser);
+localStorage.removeItem('kasku_cat_' + currentUser);
+localStorage.removeItem('kasku_wal_' + currentUser);
+loadAllData();
+navigateTo('dashboard');
+showToast('Semua data lokal berhasil direset');
+});
+}
+// ==================== MODAL TAMBAH TRANSAKSI ====================
+function openModal() {
+setTxType(document.getElementById('tx-type').value);
+populateWalletDropdown();
+document.getElementById('tx-modal').classList.remove('hidden');
+}
+function closeModal() {
+document.getElementById('tx-modal').classList.add('hidden');
+}
+function populateWalletDropdown() {
+const sel = document.getElementById('tx-wallet');
+sel.innerHTML = wallets.map(w => '' + w.name + '').join('');
+}
+function setTxType(type) {
+document.getElementById('tx-type').value = type;
+document.getElementById('btn-type-in').className = type === 'income' ? 'type-in-active' : 'type-inactive';
+document.getElementById('btn-type-out').className = type === 'expense' ? 'type-out-active' : 'type-inactive';
+const catSel = document.getElementById('tx-category');
+const list = categories[type] || [];
+catSel.innerHTML = list.map(c => {
+const cName = typeof c === 'string' ? c : c.name;
+const cIcon = typeof c === 'string' ? '' : c.icon + ' ';
+return '' + cIcon + cName + '';
+}).join('');
+}
+// ==================== DARK MODE & NOTIFIKASI PROFESIONAL ====================
+function applyDarkMode() {
+document.body.classList.toggle('dark-mode', Boolean(settings.darkMode));
+const chk = document.getElementById('chk-darkmode');
+if (chk) chk.checked = Boolean(settings.darkMode);
+}
+let toastTimer = null;
+function showToast(message, type) {
+const toast = document.getElementById('app-toast');
+const icon = document.getElementById('toast-icon');
+const msg = document.getElementById('toast-msg');
+toast.className = 'toast-box show ' + (type === 'error' ? 'error' : 'success');
+icon.innerText = type === 'error' ? '⚠️' : '✅';
+msg.innerText = message;
+clearTimeout(toastTimer);
+toastTimer = setTimeout(() => {
+toast.classList.remove('show');
+}, 2800);
+}
+function showConfirm(title, desc, onConfirm) {
+document.getElementById('confirm-title').innerText = title;
+document.getElementById('confirm-desc').innerText = desc;
+const modal = document.getElementById('confirm-modal');
+modal.classList.remove('hidden');
+document.getElementById('btn-confirm-no').onclick = () => modal.classList.add('hidden');
+document.getElementById('btn-confirm-yes').onclick = () => {
+modal.classList.add('hidden');
+onConfirm();
+};
+}
+// === FITUR ASISTEN KEUANGAN AI ===
+function isiTanyaAI(teks) {
+const input = document.getElementById('ai-user-input');
+if (input) {
+input.value = teks;
+input.focus();
+}
+}
+function buatRingkasanKeuanganUntukAI() {
+let totalMasuk = 0;
+let totalKeluar = 0;
+let detailTransaksi = [];
+(transactions || []).forEach(t => {
+const nom = parseFloat(t.amount) || 0;
+if (t.type === 'income') totalMasuk += nom;
+else totalKeluar += nom;
+detailTransaksi.push(${t.date || ''} | ${t.type === 'income' ? 'Masuk' : 'Keluar'} | ${t.category || '-'} | Rp${nom.toLocaleString('id-ID')} (${t.note || ''}));
+});
+let infoDompet = (wallets || []).map(w => ${w.name} (Saldo awal: Rp${(w.initial || 0).toLocaleString('id-ID')})).join(', ');
+let transaksiTerbaru = detailTransaksi.slice(-25).join('\n');
+return Daftar Dompet: ${infoDompet || 'Belum ada'}\n +
+Total Pemasukan Tercatat: Rp${totalMasuk.toLocaleString('id-ID')}\n +
+Total Pengeluaran Tercatat: Rp${totalKeluar.toLocaleString('id-ID')}\n +
+25 Transaksi Terakhir:\n${transaksiTerbaru || 'Belum ada transaksi'};
+}
+const aiChatForm = document.getElementById('ai-chat-form');
+if (aiChatForm) {
+aiChatForm.addEventListener('submit', async function(e) {
+e.preventDefault();
+const input = document.getElementById('ai-user-input');
+const chatBox = document.getElementById('ai-chat-box');
+const btnSend = document.getElementById('btn-send-ai');
+const pertanyaan = input.value.trim();
+if (!pertanyaan) return;
+// Tampilkan pesan pengguna
+const userBubble = document.createElement('div');
+userBubble.style.cssText = 'background:#2563eb; color:#fff; padding:10px 12px; border-radius:12px 12px 2px 12px; max-width:85%; align-self:flex-end; white-space:pre-wrap;';
+userBubble.innerText = pertanyaan;
+chatBox.appendChild(userBubble);
+input.value = '';
+btnSend.disabled = true;
+btnSend.innerText = '...';
+// Tampilkan indikator mengetik
+const loadingBubble = document.createElement('div');
+loadingBubble.style.cssText = 'background:#e2e8f0; color:#475569; padding:10px 12px; border-radius:12px 12px 12px 2px; max-width:85%; align-self:flex-start; font-style:italic;';
+loadingBubble.innerText = 'Sedang menghitung & menganalisis...';
+chatBox.appendChild(loadingBubble);
+chatBox.scrollTop = chatBox.scrollHeight;
+const ringkasan = buatRingkasanKeuanganUntukAI();
+if (window.google && google.script && google.script.run) {
+google.script.run
+.withSuccessHandler(function(res) {
+loadingBubble.remove();
+btnSend.disabled = false;
+btnSend.innerText = 'Kirim';
+const aiBubble = document.createElement('div');
+aiBubble.style.cssText = res.status === 'success'
+? 'background:#e0e7ff; color:#1e3a8a; padding:10px 12px; border-radius:12px 12px 12px 2px; max-width:85%; align-self:flex-start; white-space:pre-wrap; line-height:1.45;'
+: 'background:#fee2e2; color:#991b1b; padding:10px 12px; border-radius:12px 12px 12px 2px; max-width:85%; align-self:flex-start;';
+aiBubble.innerText = res.status === 'success' ? res.reply : res.message;
+chatBox.appendChild(aiBubble);
+chatBox.scrollTop = chatBox.scrollHeight;
+})
+.withFailureHandler(function(err) {
+loadingBubble.remove();
+btnSend.disabled = false;
+btnSend.innerText = 'Kirim';
+const errBubble = document.createElement('div');
+errBubble.style.cssText = 'background:#fee2e2; color:#991b1b; padding:10px 12px; border-radius:12px 12px 12px 2px; max-width:85%; align-self:flex-start;';
+errBubble.innerText = 'Terjadi kesalahan koneksi: ' + err.message;
+chatBox.appendChild(errBubble);
+chatBox.scrollTop = chatBox.scrollHeight;
+})
+.tanyaAsistenKeuangan(pertanyaan, ringkasan);
+} else {
+try {
+const response = await fetch(SCRIPT_URL, {
+method: 'POST',
+headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+body: JSON.stringify({ action: 'ai_chat', pertanyaan: pertanyaan, ringkasanData: ringkasan })
+});
+const res = await response.json();
+loadingBubble.remove();
+btnSend.disabled = false;
+btnSend.innerText = 'Kirim';
+const aiBubble = document.createElement('div');
+aiBubble.style.cssText = res.status === 'success'
+? 'background:#e0e7ff; color:#1e3a8a; padding:10px 12px; border-radius:12px 12px 12px 2px; max-width:85%; align-self:flex-start; white-space:pre-wrap; line-height:1.45;'
+: 'background:#fee2e2; color:#991b1b; padding:10px 12px; border-radius:12px 12px 12px 2px; max-width:85%; align-self:flex-start;';
+aiBubble.innerText = res.status === 'success' ? res.reply : res.message;
+chatBox.appendChild(aiBubble);
+chatBox.scrollTop = chatBox.scrollHeight;
+} catch (err) {
+loadingBubble.remove();
+btnSend.disabled = false;
+btnSend.innerText = 'Kirim';
+const errBubble = document.createElement('div');
+errBubble.style.cssText = 'background:#fee2e2; color:#991b1b; padding:10px 12px; border-radius:12px 12px 12px 2px; max-width:85%; align-self:flex-start;';
+errBubble.innerText = 'Terjadi kesalahan koneksi: ' + err.message;
+chatBox.appendChild(errBubble);
+chatBox.scrollTop = chatBox.scrollHeight;
+}
+}
+});
+}
+// === FITUR KUNCI PIN 4 DIGIT + SIDIK JARI (WEB-AUTHN) ===
+(function initPinLock() {
+const PIN_KEY = 'kasku_quick_pin';
+const BIO_KEY = 'kasku_quick_bio';
+const BIO_CRED_KEY = 'kasku_bio_cred_id';
+let currentPinInput = '';
+function updatePinStatusUI() {
+const savedPin = localStorage.getItem(PIN_KEY);
+const bioEnabled = localStorage.getItem(BIO_KEY) === '1';
+const statusText = document.getElementById('pin-status-text');
+const btnDisable = document.getElementById('btn-disable-pin');
+const bioCheck = document.getElementById('pin-bio-checkbox');
+if (statusText) {
+if (savedPin && bioEnabled) statusText.innerText = 'Aktif (Sidik Jari + PIN 4 Digit)';
+else if (savedPin) statusText.innerText = 'Aktif (PIN 4 Digit) — Ketuk untuk ubah';
+else statusText.innerText = 'Nonaktif — Ketuk untuk mengatur PIN';
+}
+if (btnDisable) {
+if (savedPin) btnDisable.classList.remove('hidden');
+else btnDisable.classList.add('hidden');
+}
+if (bioCheck) {
+bioCheck.checked = bioEnabled;
+}
+}
+function renderDots() {
+const dots = document.querySelectorAll('#pin-dots .pin-dot');
+dots.forEach((dot, i) => {
+dot.style.background = i < currentPinInput.length ? '#38bdf8' : 'transparent';
+dot.style.borderColor = i < currentPinInput.length ? '#38bdf8' : '#64748b';
+});
+}
+function unlockApp() {
+const lockScreen = document.getElementById('pin-lock-screen');
+if (lockScreen) {
+lockScreen.classList.add('hidden');
+lockScreen.style.display = 'none';
+}
+currentPinInput = '';
+}
+// Daftarkan Sidik Jari Perangkat (WebAuthn Platform)
+async function registerBiometric() {
+if (!window.PublicKeyCredential) return false;
+try {
+const challenge = new Uint8Array(32);
+window.crypto.getRandomValues(challenge);
+const userId = new Uint8Array(16);
+window.crypto.getRandomValues(userId);
+const cred = await navigator.credentials.create({
+publicKey: {
+challenge: challenge,
+rp: { name: "KasKu Harian" },
+user: { id: userId, name: "user@kasku", displayName: "Pengguna KasKu" },
+pubKeyCredParams: [{ type: "public-key", alg: -7 }, { type: "public-key", alg: -257 }],
+authenticatorSelection: { authenticatorAttachment: "platform", userVerification: "required" },
+timeout: 30000
+}
+});
+if (cred && cred.rawId) {
+const b64Id = btoa(String.fromCharCode(...new Uint8Array(cred.rawId)));
+localStorage.setItem(BIO_CRED_KEY, b64Id);
+return true;
+}
+return false;
+} catch (e) {
+return false;
+}
+}
+// Verifikasi Sidik Jari Saat Masuk (Otomatis fallback ke PIN jika gagal)
+async function triggerBiometricUnlock() {
+const errText = document.getElementById('pin-lock-error');
+const credB64 = localStorage.getItem(BIO_CRED_KEY);
+if (!window.PublicKeyCredential || !credB64) {
+if (errText) errText.innerText = 'Masukkan 4 digit PIN untuk masuk';
+return;
+}
+try {
+if (errText) {
+errText.innerText = 'Memindai Sidik Jari / Face ID...';
+errText.style.color = '#38bdf8';
+}
+const challenge = new Uint8Array(32);
+window.crypto.getRandomValues(challenge);
+const rawId = Uint8Array.from(atob(credB64), c => c.charCodeAt(0));
+const assertion = await navigator.credentials.get({
+publicKey: {
+challenge: challenge,
+allowCredentials: [{ id: rawId, type: "public-key" }],
+userVerification: "required",
+timeout: 20000
+}
+});
+if (assertion) {
+unlockApp();
+}
+} catch (e) {
+// Gagal / Dibatalkan / Tidak diizinkan iframe -> Langsung arahkan ke PIN
+if (errText) {
+errText.innerText = 'Sidik jari tidak terbaca. Silakan masukkan PIN 4 digit.';
+errText.style.color = '#fbbf24';
+}
+}
+}
+function checkPinOnLoad() {
+const savedPin = localStorage.getItem(PIN_KEY);
+const bioEnabled = localStorage.getItem(BIO_KEY) === '1';
+const lockScreen = document.getElementById('pin-lock-screen');
+const btnBio = document.getElementById('btn-pin-biometric');
+if (savedPin && lockScreen) {
+currentPinInput = '';
+renderDots();
+lockScreen.classList.remove('hidden');
+lockScreen.style.display = 'flex';
+if (bioEnabled) {
+if (btnBio) btnBio.classList.remove('hidden');
+setTimeout(triggerBiometricUnlock, 300);
+} else {
+if (btnBio) btnBio.classList.add('hidden');
+}
+}
+}
+// Tombol buka pengaturan PIN
+const btnSetup = document.getElementById('btn-setup-pin');
+const setupModal = document.getElementById('pin-setup-modal');
+if (btnSetup && setupModal) {
+btnSetup.addEventListener('click', () => {
+document.getElementById('pin-new-input').value = '';
+updatePinStatusUI();
+setupModal.classList.remove('hidden');
+setupModal.style.display = 'flex';
+});
+}
+const btnCloseSetup = document.getElementById('btn-close-pin-setup');
+if (btnCloseSetup && setupModal) {
+btnCloseSetup.addEventListener('click', () => {
+setupModal.classList.add('hidden');
+setupModal.style.display = 'none';
+});
+}
+// Simpan PIN & Daftarkan Sidik Jari jika dicentang
+const setupForm = document.getElementById('pin-setup-form');
+if (setupForm) {
+setupForm.addEventListener('submit', async (e) => {
+e.preventDefault();
+const val = document.getElementById('pin-new-input').value.trim();
+const wantBio = document.getElementById('pin-bio-checkbox').checked;
+if (!/^\d{4}$/.test(val)) return;
+localStorage.setItem(PIN_KEY, val);
+if (wantBio) {
+const ok = await registerBiometric();
+if (ok) {
+localStorage.setItem(BIO_KEY, '1');
+if (typeof showToast === 'function') showToast('PIN & Sidik Jari berhasil diaktifkan!', 'success');
+} else {
+localStorage.removeItem(BIO_KEY);
+if (typeof showToast === 'function') showToast('PIN aktif (Sidik jari tidak didukung browser ini)', 'info');
+}
+} else {
+localStorage.removeItem(BIO_KEY);
+localStorage.removeItem(BIO_CRED_KEY);
+if (typeof showToast === 'function') showToast('PIN 4 digit berhasil diaktifkan!', 'success');
+}
+updatePinStatusUI();
+setupModal.classList.add('hidden');
+setupModal.style.display = 'none';
+});
+}
+// Nonaktifkan PIN & Sidik Jari
+const btnDisable = document.getElementById('btn-disable-pin');
+if (btnDisable) {
+btnDisable.addEventListener('click', () => {
+localStorage.removeItem(PIN_KEY);
+localStorage.removeItem(BIO_KEY);
+localStorage.removeItem(BIO_CRED_KEY);
+updatePinStatusUI();
+setupModal.classList.add('hidden');
+setupModal.style.display = 'none';
+if (typeof showToast === 'function') showToast('Kunci PIN & Sidik Jari dinonaktifkan.', 'info');
+});
+}
+// Tombol ulangi pindai sidik jari
+const btnBio = document.getElementById('btn-pin-biometric');
+if (btnBio) {
+btnBio.addEventListener('click', triggerBiometricUnlock);
+}
+// Numpad layar kunci
+document.querySelectorAll('.pin-key').forEach(btn => {
+btn.addEventListener('click', () => {
+if (currentPinInput.length >= 4) return;
+currentPinInput += btn.getAttribute('data-num');
+renderDots();
+if (currentPinInput.length === 4) {
+const savedPin = localStorage.getItem(PIN_KEY);
+const errText = document.getElementById('pin-lock-error');
+if (currentPinInput === savedPin) {
+unlockApp();
+} else {
+errText.innerText = 'PIN salah! Silakan coba lagi.';
+errText.style.color = '#f87171';
+setTimeout(() => {
+currentPinInput = '';
+renderDots();
+errText.innerText = 'Ketik 4 digit PIN untuk masuk cepat';
+errText.style.color = '#94a3b8';
+}, 500);
+}
+}
+});
+});
+// Tombol hapus digit
+const btnDel = document.getElementById('btn-pin-del');
+if (btnDel) {
+btnDel.addEventListener('click', () => {
+currentPinInput = currentPinInput.slice(0, -1);
+renderDots();
+});
+}
+// Tombol lupa PIN
+const btnForgot = document.getElementById('btn-pin-forgot');
+if (btnForgot) {
+btnForgot.addEventListener('click', () => {
+localStorage.removeItem(PIN_KEY);
+localStorage.removeItem(BIO_KEY);
+localStorage.removeItem(BIO_CRED_KEY);
+unlockApp();
+const btnLogout = document.getElementById('btn-logout');
+if (btnLogout) btnLogout.click();
+});
+}
+updatePinStatusUI();
+checkPinOnLoad();
+})();
