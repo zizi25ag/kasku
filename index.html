@@ -1476,14 +1476,17 @@ let detailTransaksi = [];
 const nom = parseFloat(t.amount) || 0;
 if (t.type === 'income') totalMasuk += nom;
 else totalKeluar += nom;
-detailTransaksi.push(${t.date || ''} | ${t.type === 'income' ? 'Masuk' : 'Keluar'} | ${t.category || '-'} | Rp${nom.toLocaleString('id-ID')} (${t.note || ''}));
-});
-let infoDompet = (wallets || []).map(w => ${w.name} (Saldo awal: Rp${(w.initial || 0).toLocaleString('id-ID')})).join(', ');
-let transaksiTerbaru = detailTransaksi.slice(-25).join('\n');
-return Daftar Dompet: ${infoDompet || 'Belum ada'}\n +
-Total Pemasukan Tercatat: Rp${totalMasuk.toLocaleString('id-ID')}\n +
-Total Pengeluaran Tercatat: Rp${totalKeluar.toLocaleString('id-ID')}\n +
-25 Transaksi Terakhir:\n${transaksiTerbaru || 'Belum ada transaksi'};
+    detailTransaksi.push((t.date || '') + ' | ' + (t.type === 'income' ? 'Masuk' : 'Keluar') + ' | ' + (t.category || '-') + ' | Rp' + nom.toLocaleString('id-ID') + ' (' + (t.note || '') + ')');
+  });
+
+  let infoDompet = (wallets || []).map(w => w.name + ' (Saldo awal: Rp' + (w.initial || 0).toLocaleString('id-ID') + ')').join(', ');
+  let transaksiTerbaru = detailTransaksi.slice(-25).join('\n');
+
+  return 'Daftar Dompet: ' + (infoDompet || 'Belum ada') + '\n' +
+         'Total Pemasukan Tercatat: Rp' + totalMasuk.toLocaleString('id-ID') + '\n' +
+         'Total Pengeluaran Tercatat: Rp' + totalKeluar.toLocaleString('id-ID') + '\n' +
+         '25 Transaksi Terakhir:\n' + (transaksiTerbaru || 'Belum ada transaksi');
+
 }
 const aiChatForm = document.getElementById('ai-chat-form');
 if (aiChatForm) {
