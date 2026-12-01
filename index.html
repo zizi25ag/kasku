@@ -838,9 +838,10 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('btn-fill-gmail').addEventListener('click', fillGmailHelper);
   document.getElementById('auth-form').addEventListener('submit', handleAuthSubmit);
 
-  document.getElementById('btn-open-drawer').addEventListener('click', () => document.getElementById('drawer-menu').classList.remove('hidden'));
-  document.getElementById('btn-close-drawer').addEventListener('click', () => document.getElementById('drawer-menu').classList.add('hidden'));
-  document.getElementById('drawer-menu').addEventListener('click', (e) => {
+  document.getElementById('btn-open-drawer')?.addEventListener('click', () => document.getElementById('drawer-menu').classList.remove('hidden'));
+  document.getElementById('btn-close-drawer')?.addEventListener('click', () => document.getElementById('drawer-menu').classList.add('hidden'));
+  document.getElementById('drawer-menu')?.addEventListener('click', (e) => {
+
     if (e.target.id === 'drawer-menu') document.getElementById('drawer-menu').classList.add('hidden');
   });
   document.querySelectorAll('[data-nav]').forEach(btn => {
@@ -1303,10 +1304,11 @@ document.getElementById('wallet-name-input').value = w.name;
 document.getElementById('wallet-balance-input').value = w.initial || 0;
 document.getElementById('wallet-modal').classList.remove('hidden');
 }
-document.getElementById('btn-close-wallet-modal').addEventListener('click', () => {
+document.getElementById('btn-close-wallet-modal')?.addEventListener('click', () => {
 document.getElementById('wallet-modal').classList.add('hidden');
 });
-document.getElementById('wallet-form').addEventListener('submit', (e) => {
+document.getElementById('wallet-form')?.addEventListener('submit', (e) => {
+
 e.preventDefault();
 const idx = parseInt(document.getElementById('wallet-edit-id').value, 10);
 const name = document.getElementById('wallet-name-input').value.trim();
