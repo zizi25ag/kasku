@@ -776,9 +776,11 @@ Lupa?
 0
 ⌫
 👆 Gunakan Sidik Jari / Face ID
+  </div>
 
-const SCRIPT_URL = "google.com";
-const GOOGLE_CLIENT_ID = "googleusercontent.com";
+<script>
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxgQDyQ_5l5sfa_znmbUSpz6DNJ9VYjSKFodg5ykyvAZkVc_MvODRt55hyE4nAiTukI5A/exec";
+const GOOGLE_CLIENT_ID = "1008831213802-a0mqfceltpdkm80imf0c4e7sl1mu48cf.apps.googleusercontent.com";
 let currentUser = localStorage.getItem('kasku_user');
 let transactions = [];
 let categories = { income: [], expense: [] };
@@ -975,54 +977,52 @@ function fillGmailHelper() {
     return;
   }
 
-  if (window.google && google.accounts && google.accounts.id) {
-    google.accounts.id.prompt((notification) => {
-      if (notification.isNotDisplayed() || notification.isSkippedMoment()) {
-        const client = google.accounts.oauth2.initTokenClient({
-          client_id: GOOGLE_CLIENT_ID,
-          scope: 'email profile',
-          callback: async (tokenResponse) => {
-            if (tokenResponse && tokenResponse.access_token) {
-              const btn = document.getElementById('btn-fill-gmail');
-              const orig = btn.innerHTML;
-              btn.disabled = true;
-              btn.innerHTML = '<span>Menghubungkan ke Gmail...</span>';
-              try {
-                const userInfoRes = await fetch('https://googleapis.com', {
-                  headers: { Authorization: 'Bearer ' + tokenResponse.access_token }
-                });
-                const userInfo = await userInfoRes.json();
-                if (userInfo.email) {
-                  const res = await fetch(SCRIPT_URL, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                    body: JSON.stringify({ action: 'register', user_id: userInfo.email.toLowerCase(), password: 'GOOGLE_AUTH' })
-                  });
-                  const result = await res.json();
-                  if (result.status === 'success' || (result.message && result.message.includes('sudah terdaftar'))) {
-currentUser = userInfo.email.toLowerCase();
-localStorage.setItem('kasku_user', currentUser);
-showDashboard();
-showToast('Berhasil masuk dengan Gmail!');
-} else {
-showToast(result.message, 'error');
-}
-}
-} catch (e) {
-showToast('Gagal mengambil profil Gmail.', 'error');
-} finally {
-btn.disabled = false;
-btn.innerHTML = orig;
-}
-}
-}
-});
-client.requestAccessToken();
-}
-});
-} else {
-showToast('Layanan Google sedang memuat, coba klik sekali lagi.', 'error');
-}
+  if (window.google && google.accounts && google.accounts.oauth2) {
+    const client = google.accounts.oauth2.initTokenClient({
+      client_id: GOOGLE_CLIENT_ID,
+      scope: 'email profile',
+      callback: async (tokenResponse) => {
+        if (tokenResponse && tokenResponse.access_token) {
+          const btn = document.getElementById('btn-fill-gmail');
+          const orig = btn.innerHTML;
+          btn.disabled = true;
+          btn.innerHTML = '<span>Menghubungkan ke Gmail...</span>';
+          try {
+            const userInfoRes = await fetch('www.https://googleapis.com/oauth2/v3/userinfo', {
+              headers: { Authorization: 'Bearer ' + tokenResponse.access_token }
+            });
+            const userInfo = await userInfoRes.json();
+            if (userInfo.email) {
+              const email = userInfo.email.toLowerCase();
+              const res = await fetch(SCRIPT_URL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify({ action: 'register', user_id: email, password: 'GOOGLE_AUTH' })
+              });
+              const result = await res.json();
+              if (result.status === 'success' || (result.message && result.message.includes('sudah terdaftar'))) {
+                currentUser = email;
+                localStorage.setItem('kasku_user', currentUser);
+                showDashboard();
+                showToast('Berhasil masuk dengan Gmail!');
+              } else {
+                showToast(result.message, 'error');
+              }
+            }
+          } catch (e) {
+            showToast('Gagal mengambil profil Gmail.', 'error');
+          } finally {
+            btn.disabled = false;
+            btn.innerHTML = orig;
+          }
+        }
+      }
+    });
+    client.requestAccessToken({ prompt: 'select_account' });
+  } else {
+    showToast('Layanan Google belum siap, coba muat ulang halaman.', 'error');
+  }
+
 }
 async function handleAuthSubmit(e) {
 e.preventDefault();
