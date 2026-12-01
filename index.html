@@ -847,38 +847,38 @@ document.addEventListener('DOMContentLoaded', () => {
   document.querySelectorAll('[data-nav]').forEach(btn => {
     btn.addEventListener('click', () => navigateTo(btn.getAttribute('data-nav')));
   });
-  document.getElementById('btn-logout').addEventListener('click', logout);
+  document.getElementById('btn-logout')?.addEventListener('click', logout);
 
-  document.getElementById('filter-date').addEventListener('change', renderTransactions);
-  document.getElementById('btn-open-modal').addEventListener('click', openModal);
-  document.getElementById('btn-close-modal').addEventListener('click', closeModal);
-  document.getElementById('btn-type-in').addEventListener('click', () => setTxType('income'));
-  document.getElementById('btn-type-out').addEventListener('click', () => setTxType('expense'));
-  document.getElementById('tx-form').addEventListener('submit', handleTxSubmit);
-  document.getElementById('transaction-list').addEventListener('click', (e) => {
+  document.getElementById('filter-date')?.addEventListener('change', renderTransactions);
+  document.getElementById('btn-open-modal')?.addEventListener('click', openModal);
+  document.getElementById('btn-close-modal')?.addEventListener('click', closeModal);
+  document.getElementById('btn-type-in')?.addEventListener('click', () => setTxType('income'));
+  document.getElementById('btn-type-out')?.addEventListener('click', () => setTxType('expense'));
+  document.getElementById('tx-form')?.addEventListener('submit', handleTxSubmit);
+  document.getElementById('transaction-list')?.addEventListener('click', (e) => {
     const del = e.target.closest('[data-delete-id]');
     if (del) deleteTransaction(Number(del.getAttribute('data-delete-id')));
   });
 
-  document.getElementById('cat-tab-in').addEventListener('click', () => { activeCatTab = 'income'; renderCategories(); });
-  document.getElementById('cat-tab-out').addEventListener('click', () => { activeCatTab = 'expense'; renderCategories(); });
-  document.getElementById('btn-add-cat').addEventListener('click', () => openCatModal(-1));
-  document.getElementById('btn-close-cat-modal').addEventListener('click', closeCatModal);
-  document.getElementById('cat-form').addEventListener('submit', handleCatSubmit);
+  document.getElementById('cat-tab-in')?.addEventListener('click', () => { activeCatTab = 'income'; renderCategories(); });
+  document.getElementById('cat-tab-out')?.addEventListener('click', () => { activeCatTab = 'expense'; renderCategories(); });
+  document.getElementById('btn-add-cat')?.addEventListener('click', () => openCatModal(-1));
+  document.getElementById('btn-close-cat-modal')?.addEventListener('click', closeCatModal);
+  document.getElementById('cat-form')?.addEventListener('submit', handleCatSubmit);
 
-  document.getElementById('btn-add-wallet').addEventListener('click', addWallet);
+  document.getElementById('btn-add-wallet')?.addEventListener('click', addWallet);
 
-  document.getElementById('chart-start').addEventListener('change', renderChart);
-  document.getElementById('chart-end').addEventListener('change', renderChart);
+  document.getElementById('chart-start')?.addEventListener('change', renderChart);
+  document.getElementById('chart-end')?.addEventListener('change', renderChart);
 
-  document.getElementById('chk-confirm').addEventListener('change', (e) => {
+  document.getElementById('chk-confirm')?.addEventListener('change', (e) => {
     settings.confirmDelete = e.target.checked;
     saveAllData();
   });
-  document.getElementById('btn-backup').addEventListener('click', backupData);
-  document.getElementById('restore-file').addEventListener('change', restoreData);
-  document.getElementById('btn-reset-all').addEventListener('click', resetAllLocalData);
-  document.getElementById('chk-darkmode').addEventListener('change', (e) => {
+  document.getElementById('btn-backup')?.addEventListener('click', backupData);
+  document.getElementById('restore-file')?.addEventListener('change', restoreData);
+  document.getElementById('btn-reset-all')?.addEventListener('click', resetAllLocalData);
+  document.getElementById('chk-darkmode')?.addEventListener('change', (e) => {
     settings.darkMode = e.target.checked;
     applyDarkMode();
     saveAllData();
