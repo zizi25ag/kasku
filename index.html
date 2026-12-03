@@ -1594,7 +1594,7 @@ function renderChart() {
     viewChart.appendChild(extraBox);
   }
 
-  // 1. Hitung Rasio Tabungan & Rata-rata Harian
+  // 1. Hitung Rasio Tabungan & Rata-rata Harian (sampai hari ini jika bulan berjalan)
   const savingRate = sumIn > 0 ? Math.max(0, Math.round(((sumIn - sumOut) / sumIn) * 100)) : 0;
   let statusText = 'Belum ada pemasukan';
   let statusColor = '#94a3b8';
@@ -1608,7 +1608,9 @@ function renderChart() {
   if (start && end) {
     const d1 = new Date(start);
     const d2 = new Date(end);
-    daysDiff = Math.max(1, Math.round((d2 - d1) / (1000 * 60 * 60 * 24)) + 1);
+    const today = new Date();
+    const effectiveEnd = (d2 > today && d1 <= today) ? today : d2;
+    daysDiff = Math.max(1, Math.round((effectiveEnd - d1) / (1000 * 60 * 60 * 24)) + 1);
   }
   const avgDailyOut = Math.round(sumOut / daysDiff);
 
@@ -1627,9 +1629,9 @@ function renderChart() {
 
     return `
       <div style="margin-bottom:14px;">
-        <div style="display:flex; justify-content:space-between; align-items:center; font-size:13px; margin-bottom:5px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; font-size:13px; margin-bottom:6px; gap:8px;">
           <span style="font-weight:600; color:#1e293b;">${icon} ${catName}</span>
-          <span style="color:#64748b; font-size:12px;"><b>${formatRupiah(amt)}</b> (${catPct}%)</span>
+          <span style="color:#64748b; font-size:12px; white-space:nowrap;"><b>${formatRupiah(amt)}</b> (${catPct}%)</span>
         </div>
         <div style="width:100%; height:8px; background:#f1f5f9; border-radius:99px; overflow:hidden;">
           <div style="width:${catPct}%; height:100%; background:#f43f5e; border-radius:99px; transition:width 0.3s ease;"></div>
@@ -1640,19 +1642,19 @@ function renderChart() {
 
   extraBox.innerHTML = `
     <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:14px;">
-      <div class="card-box" style="padding:14px; border-radius:16px; margin:0;">
+      <div class="card-box" style="display:block; padding:14px; border-radius:16px; margin:0;">
         <div style="font-size:11px; color:#64748b; font-weight:600;">Rasio Tabungan</div>
-        <div style="font-size:20px; font-weight:800; color:${statusColor}; margin:4px 0 2px 0;">${savingRate}%</div>
+        <div style="font-size:20px; font-weight:800; color:${statusColor}; margin:4px 0; white-space:nowrap;">${savingRate}%</div>
         <div style="font-size:11px; color:${statusColor}; font-weight:600;">${statusText}</div>
       </div>
-      <div class="card-box" style="padding:14px; border-radius:16px; margin:0;">
+      <div class="card-box" style="display:block; padding:14px; border-radius:16px; margin:0;">
         <div style="font-size:11px; color:#64748b; font-weight:600;">Rata-rata Keluar / Hari</div>
-        <div style="font-size:16px; font-weight:800; color:#1e293b; margin:6px 0 2px 0;">${formatRupiah(avgDailyOut)}</div>
+        <div style="font-size:18px; font-weight:800; color:#1e293b; margin:5px 0 4px 0; white-space:nowrap;">${formatRupiah(avgDailyOut)}</div>
         <div style="font-size:11px; color:#94a3b8;">Total ${filteredTx.length} transaksi</div>
       </div>
     </div>
 
-    <div class="card-box" style="padding:16px; border-radius:16px; margin-top:12px;">
+    <div class="card-box" style="display:block; padding:16px; border-radius:16px; margin-top:12px;">
       <div style="font-weight:700; font-size:14px; color:#1e293b; margin-bottom:14px;">Pengeluaran per Kategori</div>
       ${barsHtml}
     </div>
