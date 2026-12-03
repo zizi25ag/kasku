@@ -1192,22 +1192,38 @@ function formatRupiah(num) {
 return 'Rp ' + Number(num).toLocaleString('id-ID');
 }
 function handleTxSubmit(e) {
-e.preventDefault();
-const type = document.getElementById('tx-type').value;
-const amount = parseFloat(document.getElementById('tx-amount').value);
-const category = document.getElementById('tx-category').value;
-const walletId = document.getElementById('tx-wallet').value;
-const note = document.getElementById('tx-note').value.trim();
-const date = document.getElementById('tx-date').value;
-transactions.unshift({ id: Date.now(), type, amount, category, walletId, note, date });
-saveAllData();
-closeModal();
-e.target.reset();
-document.getElementById('tx-date').value = new Date().toISOString().split('T');
-setTxType('income');
-renderTransactions();
-showToast('Transaksi berhasil disimpan');
+  e.preventDefault();
+  const editInput = document.getElementById('tx-edit-id');
+  const editId = editInput ? editInput.value : '';
+  const type = document.getElementById('tx-type').value;
+  const amount = parseFloat(document.getElementById('tx-amount').value);
+  const category = document.getElementById('tx-category').value;
+  const walletId = document.getElementById('tx-wallet').value;
+  const note = document.getElementById('tx-note').value.trim();
+  const date = document.getElementById('tx-date').value;
+
+  if (editId) {
+    const idx = transactions.findIndex(t => String(t.id) === String(editId));
+    if (idx !== -1) {
+      transactions[idx] = { id: Number(editId), type, amount, category, walletId, note, date };
+    }
+  } else {
+    transactions.unshift({ id: Date.now(), type, amount, category, walletId, note, date });
+  }
+
+  saveAllData();
+  closeModal();
+  e.target.reset();
+  if (editInput) editInput.value = '';
+  const modalTitle = document.querySelector('#tx-modal h3');
+  if (modalTitle) modalTitle.innerText = 'Catat Transaksi';
+
+  document.getElementById('tx-date').value = new Date().toISOString().split('T')[0];
+  setTxType('income');
+  renderTransactions();
+  showToast(editId ? 'Transaksi diperbarui' : 'Transaksi berhasil disimpan');
 }
+
 function deleteTransaction(id) {
 const runDelete = () => {
 transactions = transactions.filter(t => t.id !== id);
@@ -1222,49 +1238,95 @@ runDelete();
 }
 }
 function renderTransactions() {
-const listEl = document.getElementById('transaction-list');
-const filterDate = document.getElementById('filter-date').value;
-listEl.innerHTML = '';
-let totalIn = 0;
-let totalOut = 0;
-let initialWallets = wallets.reduce((acc, w) => acc + Number(w.initial || 0), 0);
-transactions.forEach(t => {
-if (t.type === 'income') totalIn += t.amount;
-else totalOut += t.amount;
-});
-document.getElementById('total-income').innerText = formatRupiah(totalIn);
-document.getElementById('total-expense').innerText = formatRupiah(totalOut);
-document.getElementById('total-balance').innerText = formatRupiah(initialWallets + totalIn - totalOut);
-const filtered = filterDate ? transactions.filter(t => t.date === filterDate) : transactions;
-if (filtered.length === 0) {
-listEl.innerHTML = 'Belum ada catatan transaksi' + (filterDate ? ' pada tanggal ini' : '') + '.';
-return;
+  const listEl = document.getElementById('transaction-list');
+  const filterDate = document.getElementById('filter-date').value;
+  listEl.innerHTML = '';
+
+  let totalIn = 0;
+  let totalOut = 0;
+  let initialWallets = wallets.reduce((acc, w) => acc + Number(w.initial || 0), 0);
+  transactions.forEach(t => {
+    if (t.type === 'income') totalIn += t.amount;
+    else totalOut += t.amount;
+  });
+
+  document.getElementById('total-income').innerText = formatRupiah(totalIn);
+  document.getElementById('total-expense').innerText = formatRupiah(totalOut);
+  document.getElementById('total-balance').innerText = formatRupiah(initialWallets + totalIn - totalOut);
+
+  const filtered = filterDate ? transactions.filter(t => t.date === filterDate) : transactions;
+  if (filtered.length === 0) {
+    listEl.innerHTML = `<div style="text-align:center; padding:24px; color:#94a3b8; font-size:13px;">Belum ada catatan transaksi${filterDate ? ' pada tanggal ini' : ''}.</div>`;
+    return;
+  }
+
+  filtered.forEach(t => {
+    const isIncome = t.type === 'income';
+    const wal = wallets.find(w => w.id === t.walletId);
+    const walName = wal ? wal.name : 'Cash';
+    const titleText = t.category ? (t.category + (t.note ? ' - ' + t.note : '')) : t.note;
+    const allCats = categories[t.type] || [];
+    const foundCat = allCats.find(c => (typeof c === 'string' ? c : c.name) === t.category);
+    const badgeSymbol = foundCat && typeof foundCat !== 'string' ? foundCat.icon : (isIncome ? '↓' : '↑');
+
+    const item = document.createElement('div');
+    item.className = 'card-box';
+    item.style.cssText = 'display:flex; align-items:center; justify-content:space-between; padding:14px 16px; border-radius:16px; margin-bottom:10px; cursor:pointer; background:#ffffff; border:1px solid #f1f5f9; box-shadow:0 2px 8px rgba(15,23,42,0.04);';
+    item.onclick = () => editTransaction(t.id);
+
+    item.innerHTML = `
+      <div style="display:flex; align-items:center; gap:12px; overflow:hidden;">
+        <div style="width:42px; height:42px; border-radius:12px; background:${isIncome ? '#ecfdf5' : '#fef2f2'}; display:flex; align-items:center; justify-content:center; font-size:20px; flex-shrink:0;">
+          ${badgeSymbol}
+        </div>
+        <div style="overflow:hidden;">
+          <div style="font-weight:700; font-size:14px; color:#1e293b; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
+            ${titleText}
+          </div>
+          <div style="font-size:11px; color:#94a3b8; margin-top:3px;">
+            ${t.date} • ${walName}
+          </div>
+        </div>
+      </div>
+      <div style="display:flex; align-items:center; gap:10px; flex-shrink:0;">
+        <span style="font-weight:700; font-size:14px; color:${isIncome ? '#10b981' : '#ef4444'};">
+          ${isIncome ? '+' : '-'} ${formatRupiah(t.amount)}
+        </span>
+        <button type="button" onclick="event.stopPropagation(); deleteTransaction(${t.id})" style="background:#f8fafc; border:1px solid #e2e8f0; color:#94a3b8; width:28px; height:28px; border-radius:8px; cursor:pointer; font-size:12px;">
+          ✕
+        </button>
+      </div>
+    `;
+    listEl.appendChild(item);
+  });
 }
-filtered.forEach(t => {
-const isIncome = t.type === 'income';
-const wal = wallets.find(w => w.id === t.walletId);
-const walName = wal ? wal.name : 'Cash';
-const titleText = t.category ? (t.category + (t.note ? ' - ' + t.note : '')) : t.note;
-const allCats = categories[t.type] || [];
-const foundCat = allCats.find(c => (typeof c === 'string' ? c : c.name) === t.category);
-const badgeSymbol = foundCat && typeof foundCat !== 'string' ? foundCat.icon : (isIncome ? '↓' : '↑');
-const item = document.createElement('div');
-item.className = 'card-box';
-item.innerHTML =
-'' +
-'' + badgeSymbol + '' +
-'' +
-'' + titleText + '' +
-'' + t.date + ' • ' + walName + '' +
-'' +
-'' +
-'' +
-'' + (isIncome ? '+' : '-') + ' ' + formatRupiah(t.amount) + '' +
-'✕' +
-'';
-listEl.appendChild(item);
-});
+
+function editTransaction(id) {
+  const t = transactions.find(item => item.id === id);
+  if (!t) return;
+
+  let editInput = document.getElementById('tx-edit-id');
+  if (!editInput) {
+    editInput = document.createElement('input');
+    editInput.type = 'hidden';
+    editInput.id = 'tx-edit-id';
+    document.getElementById('tx-form').appendChild(editInput);
+  }
+  editInput.value = t.id;
+
+  setTxType(t.type);
+  document.getElementById('tx-amount').value = t.amount;
+  document.getElementById('tx-category').value = t.category;
+  document.getElementById('tx-wallet').value = t.walletId;
+  document.getElementById('tx-note').value = t.note || '';
+  document.getElementById('tx-date').value = t.date;
+
+  const modalTitle = document.querySelector('#tx-modal h3');
+  if (modalTitle) modalTitle.innerText = 'Edit Transaksi';
+
+  document.getElementById('tx-modal').classList.remove('hidden');
 }
+
 function renderCategories() {
   document.getElementById('cat-tab-in').className = activeCatTab === 'income' ? 'type-in-active' : 'type-inactive';
   document.getElementById('cat-tab-out').className = activeCatTab === 'expense' ? 'type-out-active' : 'type-inactive';
