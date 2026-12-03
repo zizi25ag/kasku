@@ -990,6 +990,28 @@ function initApp() {
     document.getElementById('login-screen').classList.remove('hidden');
     document.getElementById('main-screen').classList.add('hidden');
   }
+  initAdMob();
+}
+async function initAdMob() {
+  if (!window.Capacitor || !window.Capacitor.Plugins || !window.Capacitor.Plugins.AdMob) return;
+
+  const { AdMob, BannerAdSize, BannerAdPosition } = window.Capacitor.Plugins;
+
+  try {
+    await AdMob.initialize({
+      initializeForTesting: true // Ubah ke false saat siap build rilis Play Store
+    });
+
+    await AdMob.showBanner({
+      adId: 'ca-app-pub-7549860138397586/8384460194',
+      adSize: BannerAdSize.ADAPTIVE_BANNER,
+      position: BannerAdPosition.BOTTOM_CENTER,
+      margin: 0,
+      isTesting: true // Ubah ke false saat siap build rilis Play Store
+    });
+  } catch (err) {
+    console.error('AdMob Error:', err);
+  }
 }
 
 function formatYMD(d) {
