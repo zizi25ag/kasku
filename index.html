@@ -992,6 +992,8 @@ function initApp() {
   }
   initAdMob();
 }
+let lastInterstitialTime = 0;
+
 async function initAdMob() {
   if (!window.Capacitor || !window.Capacitor.Plugins || !window.Capacitor.Plugins.AdMob) return;
 
@@ -999,18 +1001,49 @@ async function initAdMob() {
 
   try {
     await AdMob.initialize({
-      initializeForTesting: true // Ubah ke false saat siap build rilis Play Store
+      initializeForTesting: true // Ubah ke false saat siap build .aab Play Store
     });
 
+    // 1. Tampilkan Iklan Banner Bawah
     await AdMob.showBanner({
       adId: 'ca-app-pub-7549860138397586/8384460194',
       adSize: BannerAdSize.ADAPTIVE_BANNER,
       position: BannerAdPosition.BOTTOM_CENTER,
       margin: 0,
-      isTesting: true // Ubah ke false saat siap build rilis Play Store
+      isTesting: true // Ubah ke false saat siap build .aab Play Store
     });
+
+    // 2. Siapkan Iklan Interstitial di latar belakang
+    await prepareInterstitialAd();
   } catch (err) {
     console.error('AdMob Error:', err);
+  }
+}
+
+async function prepareInterstitialAd() {
+  if (!window.Capacitor?.Plugins?.AdMob) return;
+  try {
+    await window.Capacitor.Plugins.AdMob.prepareInterstitial({
+      adId: 'ca-app-pub-7549860138397586/8700154963',
+      isTesting: true // Ubah ke false saat siap build .aab Play Store
+    });
+  } catch (e) {
+    console.error('Gagal menyiapkan Interstitial:', e);
+  }
+}
+
+async function tryShowInterstitial() {
+  if (!window.Capacitor?.Plugins?.AdMob) return;
+  const now = Date.now();
+  // Tampilkan maksimal 1 kali setiap 3 menit (180.000 ms) setelah simpan transaksi
+  if (now - lastInterstitialTime >= 180000) {
+    try {
+      await window.Capacitor.Plugins.AdMob.showInterstitial();
+      lastInterstitialTime = now;
+      await prepareInterstitialAd(); // Muat ulang iklan berikutnya
+    } catch (e) {
+      console.error('Gagal menampilkan Interstitial:', e);
+    }
   }
 }
 
@@ -1244,6 +1277,7 @@ function handleTxSubmit(e) {
   setTxType('income');
   renderTransactions();
   showToast(editId ? 'Transaksi diperbarui' : 'Transaksi berhasil disimpan');
+  tryShowInterstitial();
 }
 
 function deleteTransaction(id) {
