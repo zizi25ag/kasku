@@ -1579,17 +1579,29 @@ const sel = document.getElementById('tx-wallet');
 sel.innerHTML = wallets.map(w => '' + w.name + '').join('');
 }
 function setTxType(type) {
-document.getElementById('tx-type').value = type;
-document.getElementById('btn-type-in').className = type === 'income' ? 'type-in-active' : 'type-inactive';
-document.getElementById('btn-type-out').className = type === 'expense' ? 'type-out-active' : 'type-inactive';
-const catSel = document.getElementById('tx-category');
-const list = categories[type] || [];
-catSel.innerHTML = list.map(c => {
-const cName = typeof c === 'string' ? c : c.name;
-const cIcon = typeof c === 'string' ? '' : c.icon + ' ';
-return '' + cIcon + cName + '';
-}).join('');
+  document.getElementById('tx-type').value = type;
+  document.getElementById('btn-type-in').className = type === 'income' ? 'type-in-active' : 'type-inactive';
+  document.getElementById('btn-type-out').className = type === 'expense' ? 'type-out-active' : 'type-inactive';
+  
+  // 1. Isi Dropdown Kategori
+  const catSel = document.getElementById('tx-category');
+  const list = categories[type] || [];
+  catSel.innerHTML = list.map(c => {
+    const cName = typeof c === 'string' ? c : c.name;
+    const cIcon = typeof c === 'string' ? '' : c.icon + ' ';
+    return `<option value="${cName}">${cIcon}${cName}</option>`;
+  }).join('');
+
+  // 2. Isi Dropdown Dompet (sekaligus agar dompet juga selalu muncul)
+  const walSel = document.getElementById('tx-wallet');
+  if (walSel && typeof wallets !== 'undefined') {
+    walSel.innerHTML = wallets.map(w => {
+      const wIcon = w.icon ? w.icon + ' ' : '';
+      return `<option value="${w.id}">${wIcon}${w.name}</option>`;
+    }).join('');
+  }
 }
+
 function applyDarkMode() {
 document.body.classList.toggle('dark-mode', Boolean(settings.darkMode));
 const chk = document.getElementById('chk-darkmode');
