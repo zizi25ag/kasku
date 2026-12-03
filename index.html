@@ -1552,31 +1552,113 @@ jalankanHapus();
 };
 }
 function renderChart() {
-const start = document.getElementById('chart-start').value;
-const end = document.getElementById('chart-end').value;
-let sumIn = 0;
-let sumOut = 0;
-transactions.forEach(t => {
-if ((!start || t.date >= start) && (!end || t.date <= end)) {
-if (t.type === 'income') sumIn += t.amount;
-else sumOut += t.amount;
+  const start = document.getElementById('chart-start').value;
+  const end = document.getElementById('chart-end').value;
+  let sumIn = 0;
+  let sumOut = 0;
+  const filteredTx = [];
+
+  transactions.forEach(t => {
+    if ((!start || t.date >= start) && (!end || t.date <= end)) {
+      filteredTx.push(t);
+      if (t.type === 'income') sumIn += t.amount;
+      else sumOut += t.amount;
+    }
+  });
+
+  const total = sumIn + sumOut;
+  const pctIn = total > 0 ? Math.round((sumIn / total) * 100) : 0;
+  const pctOut = total > 0 ? 100 - pctIn : 0;
+
+  document.getElementById('pct-in').innerText = pctIn + '%';
+  document.getElementById('pct-out').innerText = pctOut + '%';
+  document.getElementById('chart-in-val').innerText = formatRupiah(sumIn);
+  document.getElementById('chart-out-val').innerText = formatRupiah(sumOut);
+  document.getElementById('chart-net').innerText = formatRupiah(sumIn - sumOut);
+
+  const ring = document.getElementById('donut-ring');
+  if (total === 0) {
+    ring.style.background = '#e2e8f0';
+  } else {
+    ring.style.background = 'conic-gradient(#10b981 0% ' + pctIn + '%, #f43f5e ' + pctIn + '% 100%)';
+  }
+
+  // --- TAMBAHAN RINCIAN & ANALISIS DI BAWAH DIAGRAM ---
+  const viewChart = document.getElementById('view-chart');
+  if (!viewChart) return;
+
+  let extraBox = document.getElementById('chart-extra-details');
+  if (!extraBox) {
+    extraBox = document.createElement('div');
+    extraBox.id = 'chart-extra-details';
+    viewChart.appendChild(extraBox);
+  }
+
+  // 1. Hitung Rasio Tabungan & Rata-rata Harian
+  const savingRate = sumIn > 0 ? Math.max(0, Math.round(((sumIn - sumOut) / sumIn) * 100)) : 0;
+  let statusText = 'Belum ada pemasukan';
+  let statusColor = '#94a3b8';
+  if (sumIn > 0) {
+    if (savingRate >= 30) { statusText = 'Sangat Sehat'; statusColor = '#10b981'; }
+    else if (savingRate >= 10) { statusText = 'Cukup Baik'; statusColor = '#f59e0b'; }
+    else { statusText = 'Perlu Dihemat'; statusColor = '#f43f5e'; }
+  }
+
+  let daysDiff = 1;
+  if (start && end) {
+    const d1 = new Date(start);
+    const d2 = new Date(end);
+    daysDiff = Math.max(1, Math.round((d2 - d1) / (1000 * 60 * 60 * 24)) + 1);
+  }
+  const avgDailyOut = Math.round(sumOut / daysDiff);
+
+  // 2. Kelompokkan Pengeluaran per Kategori
+  const expMap = {};
+  filteredTx.filter(t => t.type === 'expense').forEach(t => {
+    expMap[t.category] = (expMap[t.category] || 0) + Number(t.amount);
+  });
+  const sortedExp = Object.entries(expMap).sort((a, b) => b[1] - a[1]);
+
+  const barsHtml = sortedExp.length > 0 ? sortedExp.map(([catName, amt]) => {
+    const catPct = sumOut > 0 ? Math.round((amt / sumOut) * 100) : 0;
+    const allCats = (categories && categories.expense) ? categories.expense : [];
+    const foundCat = allCats.find(c => (typeof c === 'string' ? c : c.name) === catName);
+    const icon = (foundCat && typeof foundCat !== 'string') ? foundCat.icon : '💸';
+
+    return `
+      <div style="margin-bottom:14px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; font-size:13px; margin-bottom:5px;">
+          <span style="font-weight:600; color:#1e293b;">${icon} ${catName}</span>
+          <span style="color:#64748b; font-size:12px;"><b>${formatRupiah(amt)}</b> (${catPct}%)</span>
+        </div>
+        <div style="width:100%; height:8px; background:#f1f5f9; border-radius:99px; overflow:hidden;">
+          <div style="width:${catPct}%; height:100%; background:#f43f5e; border-radius:99px; transition:width 0.3s ease;"></div>
+        </div>
+      </div>
+    `;
+  }).join('') : `<div style="text-align:center; padding:16px 0; color:#94a3b8; font-size:12px;">Belum ada pengeluaran pada rentang tanggal ini.</div>`;
+
+  extraBox.innerHTML = `
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:14px;">
+      <div class="card-box" style="padding:14px; border-radius:16px; margin:0;">
+        <div style="font-size:11px; color:#64748b; font-weight:600;">Rasio Tabungan</div>
+        <div style="font-size:20px; font-weight:800; color:${statusColor}; margin:4px 0 2px 0;">${savingRate}%</div>
+        <div style="font-size:11px; color:${statusColor}; font-weight:600;">${statusText}</div>
+      </div>
+      <div class="card-box" style="padding:14px; border-radius:16px; margin:0;">
+        <div style="font-size:11px; color:#64748b; font-weight:600;">Rata-rata Keluar / Hari</div>
+        <div style="font-size:16px; font-weight:800; color:#1e293b; margin:6px 0 2px 0;">${formatRupiah(avgDailyOut)}</div>
+        <div style="font-size:11px; color:#94a3b8;">Total ${filteredTx.length} transaksi</div>
+      </div>
+    </div>
+
+    <div class="card-box" style="padding:16px; border-radius:16px; margin-top:12px;">
+      <div style="font-weight:700; font-size:14px; color:#1e293b; margin-bottom:14px;">Pengeluaran per Kategori</div>
+      ${barsHtml}
+    </div>
+  `;
 }
-});
-const total = sumIn + sumOut;
-const pctIn = total > 0 ? Math.round((sumIn / total) * 100) : 0;
-const pctOut = total > 0 ? 100 - pctIn : 0;
-document.getElementById('pct-in').innerText = pctIn + '%';
-document.getElementById('pct-out').innerText = pctOut + '%';
-document.getElementById('chart-in-val').innerText = formatRupiah(sumIn);
-document.getElementById('chart-out-val').innerText = formatRupiah(sumOut);
-document.getElementById('chart-net').innerText = formatRupiah(sumIn - sumOut);
-const ring = document.getElementById('donut-ring');
-if (total === 0) {
-ring.style.background = '#e2e8f0';
-} else {
-ring.style.background = 'conic-gradient(#10b981 0% ' + pctIn + '%, #f43f5e ' + pctIn + '% 100%)';
-}
-}
+
 function backupData() {
 const payload = {
 app: "KasKu",
