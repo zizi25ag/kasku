@@ -876,29 +876,44 @@ const CATEGORY_ICONS = [
   '🏠', '⚡', '📱', '🏥', '🎓', '✈️'
 ];
 
-window.addEventListener('load', () => {
+window.addEventListener('load', async () => {
   if (window.google && google.accounts && google.accounts.id) {
     google.accounts.id.initialize({
       client_id: GOOGLE_CLIENT_ID,
       callback: handleGoogleCredentialResponse
     });
   }
-    const hashParams = new URLSearchParams(window.location.hash.substring(1));
+  const hashParams = new URLSearchParams(window.location.hash.substring(1));
   const accessToken = hashParams.get('access_token');
   if (accessToken) {
-    // Bersihkan token dari URL agar rapi
     window.history.replaceState(null, null, window.location.pathname);
     try {
       const userInfoRes = await fetch('https://googleapis.com', {
         headers: { Authorization: 'Bearer ' + accessToken }
       });
       const userInfo = await userInfoRes.json();
-      console.log('Berhasil login via redirect:', userInfo);
-      // TODO: Panggil fungsi lanjut login Anda di sini menggunakan data userInfo
+      if (userInfo.email) {
+        const email = userInfo.email.toLowerCase();
+        const res = await fetch(SCRIPT_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'register', user_id: email, password: 'GOOGLE_AUTH' })
+        });
+        const result = await res.json();
+        if (result.status === 'success' || (result.message && result.message.includes('sud'))) {
+          currentUser = email;
+          localStorage.setItem('kasku_user', currentUser);
+          showDashboard();
+          showToast('Berhasil masuk dengan Gmail!');
+        } else {
+          showToast(result.message, 'error');
+        }
+      }
     } catch (err) {
-      alert('Gagal memproses login redirect: ' + err.message);
+      showToast('Gagal memproses login Gmail.', 'error');
     }
   }
+
 });
 
 async function handleGoogleCredentialResponse(response) {
