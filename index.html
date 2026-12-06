@@ -883,6 +883,22 @@ window.addEventListener('load', () => {
       callback: handleGoogleCredentialResponse
     });
   }
+    const hashParams = new URLSearchParams(window.location.hash.substring(1));
+  const accessToken = hashParams.get('access_token');
+  if (accessToken) {
+    // Bersihkan token dari URL agar rapi
+    window.history.replaceState(null, null, window.location.pathname);
+    try {
+      const userInfoRes = await fetch('https://googleapis.com', {
+        headers: { Authorization: 'Bearer ' + accessToken }
+      });
+      const userInfo = await userInfoRes.json();
+      console.log('Berhasil login via redirect:', userInfo);
+      // TODO: Panggil fungsi lanjut login Anda di sini menggunakan data userInfo
+    } catch (err) {
+      alert('Gagal memproses login redirect: ' + err.message);
+    }
+  }
 });
 
 async function handleGoogleCredentialResponse(response) {
@@ -1117,11 +1133,14 @@ function fillGmailHelper() {
   }
 
   if (window.google && google.accounts && google.accounts.oauth2) {
-    const client = google.accounts.oauth2.initTokenClient({
-      client_id: GOOGLE_CLIENT_ID,
-      scope: 'email profile',
-      callback: async (tokenResponse) => {
-        if (tokenResponse && tokenResponse.access_token) {
+const client = google.accounts.oauth2.initTokenClient({
+  client_id: GOOGLE_CLIENT_ID,
+  scope: 'email profile',
+  ux_mode: 'redirect',
+  redirect_uri: window.location.origin + window.location.pathname,
+  callback: async (tokenResponse) => {
+
+    if (tokenResponse && tokenResponse.access_token) {
           const btn = document.getElementById('btn-fill-gmail');
           const orig = btn.innerHTML;
           btn.disabled = true;
